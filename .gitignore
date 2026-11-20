@@ -36,6 +36,7 @@
 # 外部リポジトリ由来の skills（skills-manifest.txt で管理）は許可しない。
 /shared/skills/*
 !/shared/skills/commit-pr/
+!/shared/skills/pr-explain/
 !/shared/skills/empirical-prompt-tuning/
 !/shared/skills/steering/
 

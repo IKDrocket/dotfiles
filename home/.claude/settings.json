@@ -50,12 +50,16 @@
       "Bash(rm -rf *)",
       "Bash(curl *)",
       "Bash(wget *)",
-      "Bash(chmod 777 *)"
+      "Bash(chmod 777 *)",
+      "Bash(terraform apply *)",
+      "Bash(terraform destroy *)",
+      "Bash(terraform state rm *)",
+      "Bash(terraform state mv *)"
     ],
     "ask": [],
     "disableBypassPermissionsMode": "disable"
   },
-  "model": "opus",
+  "model": "sonnet",
   "hooks": {
     "Stop": [
       {
@@ -84,16 +88,10 @@
     "enabled": true,
     "autoAllowBashIfSandboxed": true,
     "network": {
-      "allowedDomains": [
-        "github.com",
-        "api.github.com"
-      ]
+      "allowedDomains": ["github.com", "api.github.com"]
     },
     "filesystem": {
-      "denyRead": [
-        "~/.aws/credentials",
-        "~/.ssh"
-      ]
+      "denyRead": ["~/.aws/credentials", "~/.ssh"]
     },
     "enableWeakerNetworkIsolation": true,
     "excludedCommands": [
@@ -108,5 +106,8 @@
   "defaultMode": "auto",
   "enabledPlugins": {
     "codex@openai-codex": true
+  },
+  "env": {
+    "ENABLE_PROMPT_CACHING_1H": "1"
   }
 }
