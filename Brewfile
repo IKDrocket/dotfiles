@@ -43,11 +43,14 @@ brew "hadolint"       # Dockerfile linter
 brew "agent-browser"
 brew "playwright-cli"
 brew "gh-dash"
+brew "tftui"        # Terraform UI
+brew "leaf-markdown-viewer"
 
 # ──────────────────────────────────────────
 # デスクトップアプリケーションの管理
 # ──────────────────────────────────────────
 cask "ghostty"
+cask "font-udev-gothic" # Ghostty の日本語。JetBrains Mono に字形サイズを合わせてある
 cask "visual-studio-code"
 cask "docker-desktop"
 cask "google-chrome"

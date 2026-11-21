@@ -13,7 +13,8 @@ split-divider-color = #ffff00
 # ──────────────────────────────────────────
 # フォント
 # ──────────────────────────────────────────
-font-family = JetBrains Mono
+# 欧文は JetBrains Mono、日本語はその大きさに合わせてある
+font-family = UDEV Gothic
 # font-size = 14
 
 # ──────────────────────────────────────────
