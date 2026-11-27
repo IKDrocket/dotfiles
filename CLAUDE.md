@@ -18,8 +18,8 @@ cp home/.gitconfig.sample home/.gitconfig
 ./setup.sh private
 
 # シンボリックリンクのみ再作成（dotfiles メンテナンス時）
-./link.sh           # デフォルトは dry-run（実行予定の操作を表示するだけ）
-./link.sh --apply   # 実際に反映する
+mise dotfiles diff    # dry-run（何が変わるか表示するだけ）
+mise dotfiles apply   # 実際に反映する
 
 # 一部だけ再実行
 mise bootstrap --only packages -E private   # パッケージの再インストール
@@ -28,14 +28,13 @@ mise bootstrap --only packages -E private   # パッケージの再インスト�
 ./vscode/install-extensions.sh
 ```
 
-`link.sh` はデフォルトで dry-run。削除・退避・リンク作成の予定を表示するだけで何も変更しない。実際に反映するには `--apply` を渡す（`setup.sh` は `--apply` 付きで呼ぶ）。
+`mise dotfiles diff` が dry-run。`mise dotfiles apply` で反映する。宛先に実ファイルがあると `apply` は上書きを拒否して止まるため、`pre-dotfiles` フックの `scripts/backup-conflicting-dotfiles.sh` が先に `.bak` へ退避する。
 
 ## Architecture
 
-`setup.sh` が `link.sh` を呼び、リポジトリ内のファイルを `$HOME` にシンボリックリンクで配置する構成。設定の大多数は `home/`（`$HOME` のミラー）に置き、リポジトリ上の階層がそのまま配置先になる（`home/.config/nvim` → `~/.config/nvim`）。`link.sh` の `link_home` は home 相対パス 1 つから配置先を自動導出する。ミラーで表現できない 2 種類は例外として明示的に `link` する:
+`setup.sh` は Xcode CLI・Rosetta・Homebrew・mise を入れて `mise bootstrap -E <env>` を呼ぶだけ。あとは `mise.toml` の宣言が効く。パッケージは `[bootstrap.packages]`、配置先は `[dotfiles]`、clone は `[bootstrap.repos]`、手続き的な処理は `[bootstrap.hooks]` と `[tasks.*]`。
 
-- **1 実体 → 複数箇所のファンアウト**: `shared/`（`AGENTS.md`・`skills/`）
-- **Library 配下の特殊パス**: `vscode/`・`ghostty/`
+設定の大多数は `home/`（`$HOME` のミラー）に置き、リポジトリ上の階層がそのまま配置先になる（`home/.config/nvim` → `~/.config/nvim`）。`[dotfiles]` は宛先をキーにするので、ミラーに載らないもの（1 実体を複数箇所へ配るファンアウト、Library 配下の特殊パス）も同じ 1 行で書ける。link.sh 時代の「例外」という区別は無くなった。
 
 ## Key Files
 
@@ -46,7 +45,14 @@ mise bootstrap --only packages -E private   # パッケージの再インスト�
 
 ## Adding a New Dotfile
 
-1. `home/` 配下に、`$HOME` での配置先と同じ相対パスで設定ファイルを置く（例: `~/.config/foo/bar` → `home/.config/foo/bar`）
-2. `link.sh` に `link_home "<home 相対パス>"` を 1 行追加する（Library 配下やファンアウトが必要な場合のみ例外セクションに `link` を追加）
-3. `.gitignore` は `/*` のホワイトリスト方式。`home/` 配下は追跡対象だが、`shared/skills/*` のように個別許可している箇所へ追加する場合は `!` 行も足す
-4. `README.md` のリンク一覧を更新する
+1. `home/` 配下に、`$HOME` での配置先と同じ相対パスで設定ファイルを置く（例: `~/.config/foo/bar` → `home/.config/foo/bar`）。`home/` ミラーに載らないもの（1 実体を複数箇所へ配る、Library 配下など）はリポジトリ内の好きな場所でよい
+2. `mise.toml` の `[dotfiles]` に 1 行足す。宛先がキー、実体が `source`。`source` は `mise.toml` のあるディレクトリ基準で解決される
+3. `mise dotfiles diff` で差分を見てから `mise dotfiles apply` で反映する
+4. `.gitignore` は `/*` のホワイトリスト方式。`shared/skills/*` のように個別許可している箇所へ追加する場合は `!` 行も足す
+
+## Retiring a Dotfile
+
+`[dotfiles]` から行を消しても、できている symlink は消えない（`--prune` は dotfile group 専用で、素のエントリには効かない）。やめるときは次の順で行う。
+
+1. その行を `mode = "absent"` に書き換えて `mise dotfiles apply` を走らせる。宛先が削除される
+2. 全マシンに行き渡ってから、`absent` の行自体を削る
