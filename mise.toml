@@ -35,7 +35,13 @@ echo "==> profile: $profile"
 # mise dotfiles apply は宛先に実体があると止まる（--force は退避せず上書きする）。
 # 新しい Mac では ~/.zshrc や VS Code の settings.json が実ファイルで先に
 # 存在するのが普通なので、貼る前に .bak へ退避する。
-pre-dotfiles = "bash scripts/backup-conflicting-dotfiles.sh"
+pre-dotfiles = '''
+# ~/.agent-skills は skills:update（ステップ9）が作り直すが、[dotfiles]（ステップ4）
+# はそれより先に走る。新しい Mac では source が無く「source missing」になるので、
+# 空のディレクトリを先に用意して symlink を貼れるようにする。
+mkdir -p "$HOME/.agent-skills"
+bash scripts/backup-conflicting-dotfiles.sh
+'''
 
 # [bootstrap.repos] の clone はステップ4で走る。[tasks.bootstrap] のフォールバックは
 # ステップ9なので、clone の失敗には効かない。新品の Mac には gh auth login が
@@ -163,10 +169,13 @@ fi
 "~/.claude/CLAUDE.md" = { source = "shared/CLAUDE.md", mode = "symlink" }
 "~/.claude/AGENTS.md" = { source = "shared/AGENTS.md", mode = "symlink" }
 "~/.codex/AGENTS.md" = { source = "shared/AGENTS.md", mode = "symlink" }
-# skill の実体はプライベートリポジトリにあり、~/.claude/skills は
-# mise run skills:update が毎回作り直す。だからここには書かない。
-# Codex 側は入れ替え先を2つにするとアトミック性が崩れるので、片方への symlink にする。
-"~/.agents/skills" = { source = "~/.claude/skills", mode = "symlink" }
+# skill の実体はプライベートリポジトリにあり、~/.agent-skills は
+# mise run skills:update が毎回作り直す。だからその中身はここに書かない。
+# エージェント側はどちらも ~/.agent-skills への symlink にする。
+# ~/.claude/skills を実ディレクトリにすると Claude Code が隔離するため、
+# ここは必ず symlink で貼る。
+"~/.claude/skills" = { source = "~/.agent-skills", mode = "symlink" }
+"~/.agents/skills" = { source = "~/.agent-skills", mode = "symlink" }
 
 # ── Library 配下のアプリ設定 ──
 "~/Library/Application Support/Code/User/settings.json" = { source = "vscode/settings.json", mode = "symlink" }
@@ -183,7 +192,16 @@ description = "~/.claude/skills を作り直して入れ替える"
 run = '''
 set -euo pipefail
 
-dest="$HOME/.claude/skills"
+# 入れ替え先は ~/.agent-skills。~/.claude/skills に直接作らないのは、
+# Claude Code がそのパスを自分で管理し、想定外の実ディレクトリを
+# skills.claude-sandbox-quarantine-<hash> へ隔離してしまうため（実測）。
+# symlink なら長期間そのまま生きるので、~/.claude/skills は [dotfiles] 側で
+# ここへの symlink として貼る。入れ替えのアトミック性はこちらで保たれる。
+#
+# SKILLS_DEST で差し替えられるのは、入れ替えの挙動（宛先が無い / symlink /
+# 実ディレクトリ、途中で失敗したとき）を本物のタスクで検証するため。
+# 通常の利用では設定しない。
+dest="${SKILLS_DEST:-$HOME/.agent-skills}"
 mkdir -p "$(dirname "$dest")"
 
 # staging は dest と同じ親に作る。別ファイルシステムだと最後の mv が失敗する。
