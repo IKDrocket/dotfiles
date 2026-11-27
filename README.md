@@ -32,7 +32,7 @@ mise bootstrap --only packages -E private   # パッケージの再インスト�
 mise dotfiles diff                 # シンボリックリンクの差分（dry-run）
 mise dotfiles apply                # シンボリックリンクの反映
 ./claude/setup-mcp.sh              # Claude Code MCP の再登録
-./claude/sync-skills.sh            # 外部スキルの再取得
+mise run skills:update             # skill の再取得（~/.agent-skills を作り直す）
 ./vscode/install-extensions.sh     # VS Code 拡張機能の再インストール
 ```
 
@@ -89,8 +89,6 @@ dotfiles/
 │   └── skills/              # Agent Skills 標準（SKILL.md）のスキル群
 ├── claude/                  # Claude Code 関連の repo ツール（$HOME には配置しない）
 │   ├── setup-mcp.sh         # MCP サーバー登録スクリプト
-│   ├── sync-skills.sh       # 外部 skills 同期スクリプト
-│   └── skills-manifest.txt  # 外部 skills の一覧
 ├── via/
 │   └── EPOMAKER Split65/    # キーボードレイアウト設定
 ├── ghostty/

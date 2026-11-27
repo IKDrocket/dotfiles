@@ -24,7 +24,7 @@ mise dotfiles apply   # 実際に反映する
 # 一部だけ再実行
 mise bootstrap --only packages -E private   # パッケージの再インストール
 ./claude/setup-mcp.sh
-./claude/sync-skills.sh
+mise run skills:update                      # skill の再取得
 ./vscode/install-extensions.sh
 ```
 
@@ -40,15 +40,16 @@ mise bootstrap --only packages -E private   # パッケージの再インスト�
 
 - **`home/`** — `$HOME` のミラー。配下のファイルは同じ相対パスで `~` にリンクされる。
 - **`mise.toml`** — 共通の宣言。パッケージは `[bootstrap.packages]`（`brew:X` と `brew-cask:X`）。環境差分は `mise.private.toml` か `mise.work.toml` で、どちらを読むかは `./setup.sh private` または `./setup.sh work`（`mise bootstrap -E <env>` に渡る）。環境別 config を読まずに走ると `pre-packages` フックが止める。zsh の選択は `~/.zshrc.local` が `private.zsh` か `work.zsh` を source する。
-- **`shared/`** — Claude Code / Codex 共有の AI エージェント資産。`AGENTS.md`（共通グローバル指示）と `skills/`（Agent Skills 標準の SKILL.md 群）。両ツールのグローバルパスに同じ実体をリンクする（1 実体 → 複数箇所なので `home/` ミラーではなく例外扱い）。Claude Code は `AGENTS.md` を読まないため、`CLAUDE.md`（`@~/.claude/AGENTS.md` を import するだけの薄いファイル）を経由させる。
-- **`claude/`** — Claude Code 関連の repo ツールで `$HOME` には配置しない（`setup-mcp.sh`・`sync-skills.sh`・`skills-manifest.txt`）。グローバル設定の実体は `home/.claude/` 側にある。
+- **`shared/`** — Claude Code / Codex 共有の常時読み込み指示。`AGENTS.md`（共通グローバル指示）と `CLAUDE.md`。両ツールのグローバルパスに同じ実体をリンクする。Claude Code は `AGENTS.md` を読まないため、`CLAUDE.md`（`@~/.claude/AGENTS.md` を import するだけの薄いファイル）を経由させる。
+- **skill** — 実体は別のプライベートリポジトリ `IKDrocket/skills`（`~/skills` へ clone）。`mise run skills:update` が作業用ディレクトリに自作と外部をすべて入れてから `~/.agent-skills` と丸ごと入れ替え、`~/.claude/skills` と `~/.agents/skills` はそこへの symlink。`~/.claude/skills` の symlink を貼り直すときだけ Claude Code を終了する（セッション実行中の変更は巻き戻される）。
+- **`claude/`** — Claude Code 関連の repo ツールで `$HOME` には配置しない（`setup-mcp.sh`）。グローバル設定の実体は `home/.claude/` 側にある。
 
 ## Adding a New Dotfile
 
 1. `home/` 配下に、`$HOME` での配置先と同じ相対パスで設定ファイルを置く（例: `~/.config/foo/bar` → `home/.config/foo/bar`）。`home/` ミラーに載らないもの（1 実体を複数箇所へ配る、Library 配下など）はリポジトリ内の好きな場所でよい
 2. `mise.toml` の `[dotfiles]` に 1 行足す。宛先がキー、実体が `source`。`source` は `mise.toml` のあるディレクトリ基準で解決される
 3. `mise dotfiles diff` で差分を見てから `mise dotfiles apply` で反映する
-4. `.gitignore` は `/*` のホワイトリスト方式。`shared/skills/*` のように個別許可している箇所へ追加する場合は `!` 行も足す
+4. `.gitignore` は `/*` のホワイトリスト方式。トップレベルに新しいファイルやディレクトリを足したら `!` 行を 1 行追加する
 
 ## Retiring a Dotfile
 

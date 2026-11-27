@@ -80,7 +80,7 @@ fi
 # ──────────────────────────────────────────
 # 8. 外部 Claude Code スキルの取得
 # ──────────────────────────────────────────
-bash "$DOTFILES_DIR/claude/sync-skills.sh" || echo "==> Skipping external skills."
+mise run skills:update || echo "==> Skipping skills. Fix and re-run: mise run skills:update"
 
 # ──────────────────────────────────────────
 # 9. VS Code 拡張機能の一括インストール
