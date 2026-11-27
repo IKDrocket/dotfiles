@@ -32,6 +32,11 @@ fi
 echo "==> profile: $profile"
 '''
 
+# mise dotfiles apply は宛先に実体があると止まる（--force は退避せず上書きする）。
+# 新しい Mac では ~/.zshrc や VS Code の settings.json が実ファイルで先に
+# 存在するのが普通なので、貼る前に .bak へ退避する。
+pre-dotfiles = "bash scripts/backup-conflicting-dotfiles.sh"
+
 [bootstrap.packages]
 # Brewfile から移したもの。brew "X" は "brew:X"、cask "X" は "brew-cask:X"。
 # 環境固有のものは mise.private.toml / mise.work.toml。
@@ -96,3 +101,53 @@ echo "==> profile: $profile"
 "brew-cask:monitorcontrol" = {}
 "brew-cask:raycast" = {}
 "brew-cask:betterdisplay" = {}
+
+[dotfiles]
+# link.sh から移したもの。宛先をキー、リポジトリ内の実体を source に書く。
+#
+# link.sh では3種類（home/ ミラー・1 実体を複数箇所へ配るファンアウト・Library 配下の
+# 特殊パス）を区別していたが、宛先をキーにする書き方ではどれも同じ1行になる。
+#
+# source はこのファイルのあるディレクトリ基準で解決される。
+#
+# retire するときは行を消すだけでは symlink が残る（--prune は dotfile group 専用）。
+# mode = "absent" を立てて apply し、全マシンに行き渡ってから行を削る。
+
+# ── シェル ──
+"~/.zshrc" = { source = "home/.zshrc", mode = "symlink" }
+"~/.zshrc.local" = { source = "home/.zshrc.local", mode = "symlink" }
+"~/.zshrc.local.sample" = { source = "home/.zshrc.local.sample", mode = "symlink" }
+"~/.config/zsh/private.zsh" = { source = "home/.config/zsh/private.zsh", mode = "symlink" }
+"~/.config/zsh/work.zsh" = { source = "home/.config/zsh/work.zsh", mode = "symlink" }
+"~/.config/starship.toml" = { source = "home/.config/starship.toml", mode = "symlink" }
+
+# ── Git ──
+"~/.gitconfig" = { source = "home/.gitconfig", mode = "symlink" }
+"~/.gitconfig.sample" = { source = "home/.gitconfig.sample", mode = "symlink" }
+"~/.config/gh-dash/config.yml" = { source = "home/.config/gh-dash/config.yml", mode = "symlink" }
+
+# ── エディタ・ターミナル ──
+"~/.vimrc" = { source = "home/.vimrc", mode = "symlink" }
+"~/.config/nvim" = { source = "home/.config/nvim", mode = "symlink" }
+"~/.config/zellij/config.kdl" = { source = "home/.config/zellij/config.kdl", mode = "symlink" }
+
+# ── mise 自身（ツールのバージョンはこちら。どのディレクトリからでも効く）──
+"~/.config/mise/config.toml" = { source = "home/.config/mise/config.toml", mode = "symlink" }
+
+# ── AI エージェント ──
+# Claude Code は CLAUDE.md しか読まないため、AGENTS.md を import する薄い
+# CLAUDE.md を経由させる。Codex は AGENTS.md を直接読む。
+"~/.claude/settings.json" = { source = "home/.claude/settings.json", mode = "symlink" }
+"~/.claude/statusline.sh" = { source = "home/.claude/statusline.sh", mode = "symlink" }
+"~/.claude/CLAUDE.md" = { source = "shared/CLAUDE.md", mode = "symlink" }
+"~/.claude/AGENTS.md" = { source = "shared/AGENTS.md", mode = "symlink" }
+"~/.codex/AGENTS.md" = { source = "shared/AGENTS.md", mode = "symlink" }
+# skill の実体はプライベートリポジトリにあり、~/.claude/skills は
+# mise run skills:update が毎回作り直す。だからここには書かない。
+# Codex 側は入れ替え先を2つにするとアトミック性が崩れるので、片方への symlink にする。
+"~/.agents/skills" = { source = "~/.claude/skills", mode = "symlink" }
+
+# ── Library 配下のアプリ設定 ──
+"~/Library/Application Support/Code/User/settings.json" = { source = "vscode/settings.json", mode = "symlink" }
+"~/Library/Application Support/Code/User/keybindings.json" = { source = "vscode/keybindings.json", mode = "symlink" }
+"~/Library/Application Support/com.mitchellh.ghostty/config" = { source = "ghostty/config", mode = "symlink" }

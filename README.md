@@ -21,7 +21,7 @@ cp home/.gitconfig.sample home/.gitconfig
 1. **Xcode CLI ツール** と **Rosetta**（Apple Silicon）のインストール
 2. **Homebrew** のインストール（未インストール時）と、`mise.toml` の `[bootstrap.packages]` によるパッケージの一括インストール。共通分に加え、引数に応じて `mise.private.toml` か `mise.work.toml` の差分を 1 つ入れる
 3. **mise** による開発ランタイムのインストール
-4. **シンボリックリンク** の作成（link.sh 実行）
+4. **シンボリックリンク** の作成（`mise.toml` の `[dotfiles]`）
 5. **Claude Code MCP サーバー** の登録（claude/setup-mcp.sh 実行）
 6. **VS Code 拡張機能** の一括インストール
 
@@ -29,8 +29,8 @@ cp home/.gitconfig.sample home/.gitconfig
 
 ```bash
 mise bootstrap --only packages -E private   # パッケージの再インストール
-./link.sh                          # シンボリックリンク（dry-run）
-./link.sh --apply
+mise dotfiles diff                 # シンボリックリンクの差分（dry-run）
+mise dotfiles apply                # シンボリックリンクの反映
 ./claude/setup-mcp.sh              # Claude Code MCP の再登録
 ./claude/sync-skills.sh            # 外部スキルの再取得
 ./vscode/install-extensions.sh     # VS Code 拡張機能の再インストール
@@ -38,46 +38,31 @@ mise bootstrap --only packages -E private   # パッケージの再インスト�
 
 ### シンボリックリンクの再作成（メンテナンス時）
 
-`link.sh` はデフォルトで **dry-run**（実行予定の操作を表示するだけで何も変更しない）。削除対象を確認してから反映できます。
+`mise dotfiles diff` が dry-run です。反映は `mise dotfiles apply`。
+
+宛先に実ファイルがある場合、`apply` は上書きを拒否して止まります。`scripts/backup-conflicting-dotfiles.sh` が `pre-dotfiles` フックで `.bak` へ退避してから貼るので、新しい Mac でも止まりません。
 
 ```bash
-./link.sh           # dry-run: 何をするか表示するだけ
-./link.sh --apply   # 実際にリンクを作成・削除する
+mise dotfiles diff    # 何が変わるか表示するだけ
+mise dotfiles apply   # 反映する
 ```
+
+やめる dotfile は行を消すだけでは symlink が残ります。`mode = "absent"` を立てて `apply` してください。
 
 ## 管理ファイル一覧
 
-`home/` 配下は `$HOME` のミラーで、リポジトリ上の階層がそのまま配置先になります（`home/.config/nvim` → `~/.config/nvim`）。`shared/` と Library 配下のアプリ設定は 1 対多・特殊パスのため例外扱いです。
+配置先の一覧は `mise.toml` の `[dotfiles]` がそのまま一覧です。宛先をキー、リポジトリ内の実体を `source` に書いてあります。表を二重に持つと必ずずれるので、ここには書きません。
 
-| dotfiles パス                    | リンク先                                                     |
-| -------------------------------- | ------------------------------------------------------------ |
-| `home/.zshrc`                    | `~/.zshrc`                                                   |
-| `home/.zshrc.local`              | `~/.zshrc.local`（gitignore）                                |
-| `home/.zshrc.local.sample`       | `~/.zshrc.local.sample`                                      |
-| `home/.config/zsh/private.zsh`   | `~/.config/zsh/private.zsh`                                  |
-| `home/.config/zsh/work.zsh`      | `~/.config/zsh/work.zsh`                                     |
-| `home/.gitconfig`                | `~/.gitconfig`（gitignore）                                  |
-| `home/.gitconfig.sample`         | `~/.gitconfig.sample`                                        |
-| `home/.vimrc`                    | `~/.vimrc`                                                   |
-| `home/.config/mise/config.toml`  | `~/.config/mise/config.toml`                                 |
-| `home/.config/starship.toml`     | `~/.config/starship.toml`                                    |
-| `home/.config/nvim/`             | `~/.config/nvim/`                                            |
-| `home/.config/zellij/config.kdl` | `~/.config/zellij/config.kdl`                                |
-| `home/.claude/settings.json`     | `~/.claude/settings.json`                                    |
-| `home/.claude/statusline.sh`     | `~/.claude/statusline.sh`                                    |
-| `shared/CLAUDE.md`               | `~/.claude/CLAUDE.md`                                        |
-| `shared/AGENTS.md`               | `~/.claude/AGENTS.md` と `~/.codex/AGENTS.md`                |
-| `shared/skills/`                 | `~/.claude/skills/` と `~/.agents/skills/`                   |
-| `ghostty/config`                 | `~/Library/Application Support/com.mitchellh.ghostty/config` |
-| `vscode/settings.json`           | `~/Library/Application Support/Code/User/settings.json`      |
-| `vscode/keybindings.json`        | `~/Library/Application Support/Code/User/keybindings.json`   |
+```bash
+mise dotfiles diff    # 宣言と実際の差分（dry-run）
+mise dotfiles apply   # 反映
+```
 
 ## ディレクトリ構造
 
 ```
 dotfiles/
 ├── setup.sh                 # セットアップスクリプト（メインエントリポイント）
-├── link.sh                  # シンボリックリンク作成スクリプト
 ├── mise.toml                # 共通の宣言（パッケージ・配置先・clone・タスク）
 ├── mise.private.toml        # プライベート環境だけの差分
 ├── mise.work.toml           # 仕事環境だけの差分
