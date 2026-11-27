@@ -22,8 +22,11 @@ cp home/.gitconfig.sample home/.gitconfig
 2. **Homebrew** のインストール（未インストール時）と、`mise.toml` の `[bootstrap.packages]` によるパッケージの一括インストール。共通分に加え、引数に応じて `mise.private.toml` か `mise.work.toml` の差分を 1 つ入れる
 3. **mise** による開発ランタイムのインストール
 4. **シンボリックリンク** の作成（`mise.toml` の `[dotfiles]`）
-5. **Claude Code MCP サーバー** の登録（claude/setup-mcp.sh 実行）
-6. **VS Code 拡張機能** の一括インストール
+5. **skill** の取得（`IKDrocket/skills` を `~/skills` へ clone し `~/.agent-skills` を作る）
+6. **Claude Code MCP サーバー** の登録
+7. **VS Code 拡張機能** の一括インストール
+
+5〜7 は `mise.toml` の `[tasks.bootstrap]` が引き受けます。どれかが失敗しても後続は続くので、直して `mise run apply` を再実行してください。
 
 初回以降に一部だけやり直すときは、次を単体で実行します。
 
@@ -31,9 +34,9 @@ cp home/.gitconfig.sample home/.gitconfig
 mise bootstrap --only packages -E private   # パッケージの再インストール
 mise dotfiles diff                 # シンボリックリンクの差分（dry-run）
 mise dotfiles apply                # シンボリックリンクの反映
-./claude/setup-mcp.sh              # Claude Code MCP の再登録
+mise run mcp:setup                 # Claude Code MCP の再登録
 mise run skills:update             # skill の再取得（~/.agent-skills を作り直す）
-./vscode/install-extensions.sh     # VS Code 拡張機能の再インストール
+mise run vscode:extensions         # VS Code 拡張機能の再インストール
 ```
 
 ### シンボリックリンクの再作成（メンテナンス時）
@@ -88,7 +91,6 @@ dotfiles/
 │   ├── CLAUDE.md            # ~/.claude/CLAUDE.md の実体。AGENTS.md を @import するだけ
 │   └── skills/              # Agent Skills 標準（SKILL.md）のスキル群
 ├── claude/                  # Claude Code 関連の repo ツール（$HOME には配置しない）
-│   ├── setup-mcp.sh         # MCP サーバー登録スクリプト
 ├── via/
 │   └── EPOMAKER Split65/    # キーボードレイアウト設定
 ├── ghostty/
@@ -97,7 +99,6 @@ dotfiles/
     ├── settings.json
     ├── keybindings.json
     ├── extensions.txt
-    └── install-extensions.sh  # VS Code 拡張機能の一括インストール
 ```
 
 ## 除外ファイル（機密情報）

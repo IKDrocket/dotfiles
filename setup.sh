@@ -63,33 +63,11 @@ else
 fi
 
 # ──────────────────────────────────────────
-# 6. シンボリックリンクの作成
+# 6. mise.toml の宣言をまとめて適用する
 # ──────────────────────────────────────────
-mise bootstrap --only dotfiles -E "$ENV_NAME"
-
-# ──────────────────────────────────────────
-# 7. Claude Code MCP サーバーの登録
-# ──────────────────────────────────────────
-if command -v claude &>/dev/null; then
-  echo "==> Registering Claude Code MCP servers..."
-  bash "$DOTFILES_DIR/claude/setup-mcp.sh"
-else
-  echo "==> Claude Code not found. Skipping MCP server registration."
-fi
-
-# ──────────────────────────────────────────
-# 8. 外部 Claude Code スキルの取得
-# ──────────────────────────────────────────
-mise run skills:update || echo "==> Skipping skills. Fix and re-run: mise run skills:update"
-
-# ──────────────────────────────────────────
-# 9. VS Code 拡張機能の一括インストール
-# ──────────────────────────────────────────
-if command -v code &>/dev/null; then
-  bash "$DOTFILES_DIR/vscode/install-extensions.sh"
-else
-  echo "==> VS Code CLI (code) not found. Skipping extension installation. Re-run ./vscode/install-extensions.sh."
-fi
+# パッケージ・clone・シンボリックリンク・ツールと、[tasks.bootstrap]（skill の
+# 取得・VS Code 拡張・MCP 登録）までここで走る。
+mise bootstrap -E "$ENV_NAME"
 
 echo ""
 echo "==> Setup complete! Reloading shell..."
