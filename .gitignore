@@ -23,10 +23,6 @@
 !/via/
 !/vscode/
 
-# --- home/.claude/commands はコマンドごとにホワイトリスト指定 ---
-# 自作コマンドを追加したらここに1行追加する。
-/home/.claude/commands/*
-
 # --- claude/agents はエージェントごとにホワイトリスト指定 ---
 # 自作エージェントを追加したらここに1行追加する。
 /claude/agents/*

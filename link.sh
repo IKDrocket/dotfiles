@@ -89,7 +89,6 @@ link_home ".config/nvim"
 link_home ".config/zellij/config.kdl"
 link_home ".claude/settings.json"
 link_home ".claude/statusline.sh"
-link_home ".claude/commands"
 chmod +x "$HOME_MIRROR/.claude/statusline.sh"
 
 # --- 例外1: 1つの実体を複数箇所へ別名で配る共有アセット（ミラーは1対1前提のため表現不可）---
