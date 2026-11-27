@@ -13,6 +13,9 @@
 !/setup.sh
 !/link.sh
 !/brew.sh
+!/mise.toml
+!/mise.private.toml
+!/mise.work.toml
 
 # --- 追跡するディレクトリ ---
 # home/ は $HOME のミラー（配下は自動追跡）。それ以外は例外アセット・repo ツール。
@@ -49,3 +52,6 @@
 /home/.zshrc.local
 /home/.gitconfig
 /home/.config/zsh/profile
+
+# マシン固有の mise 設定。公開したくない skill の導入タスクなどを書く。
+/mise.local.toml
