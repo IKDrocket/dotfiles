@@ -37,6 +37,27 @@ echo "==> profile: $profile"
 # 存在するのが普通なので、貼る前に .bak へ退避する。
 pre-dotfiles = "bash scripts/backup-conflicting-dotfiles.sh"
 
+# [bootstrap.repos] の clone はステップ4で走る。[tasks.bootstrap] のフォールバックは
+# ステップ9なので、clone の失敗には効かない。新品の Mac には gh auth login が
+# 通っていないため、ここで先に認証を通す。gh 自身は packages（ステップ2）で入る。
+pre-repos = '''
+if ! command -v gh >/dev/null 2>&1; then
+  echo "error: gh が見つかりません。packages の導入が失敗している可能性があります。" >&2
+  exit 1
+fi
+if ! gh auth status >/dev/null 2>&1; then
+  echo "==> gh にログインしていません。" >&2
+  echo "    プライベートリポジトリ IKDrocket/skills を clone するため、" >&2
+  echo "    読み取り権のあるアカウントで認証します。" >&2
+  if [ -t 0 ]; then
+    gh auth login
+  else
+    echo "error: 対話できないため中断します。gh auth login を実行してから再実行してください。" >&2
+    exit 1
+  fi
+fi
+'''
+
 [bootstrap.packages]
 # Brewfile から移したもの。brew "X" は "brew:X"、cask "X" は "brew-cask:X"。
 # 環境固有のものは mise.private.toml / mise.work.toml。
@@ -151,3 +172,59 @@ pre-dotfiles = "bash scripts/backup-conflicting-dotfiles.sh"
 "~/Library/Application Support/Code/User/settings.json" = { source = "vscode/settings.json", mode = "symlink" }
 "~/Library/Application Support/Code/User/keybindings.json" = { source = "vscode/keybindings.json", mode = "symlink" }
 "~/Library/Application Support/com.mitchellh.ghostty/config" = { source = "ghostty/config", mode = "symlink" }
+
+[bootstrap.repos]
+# 自作 skill の実体。プライベートリポジトリなので gh の認証が必要（pre-repos を参照）。
+# clone 済みで未コミット変更があると失敗するため、日常の再適用には --skip-dirty を付ける。
+"~/skills" = { url = "https://github.com/IKDrocket/skills.git" }
+
+[tasks."skills:update"]
+description = "~/.claude/skills を作り直して入れ替える"
+run = '''
+set -euo pipefail
+
+dest="$HOME/.claude/skills"
+mkdir -p "$(dirname "$dest")"
+
+# staging は dest と同じ親に作る。別ファイルシステムだと最後の mv が失敗する。
+staging="$(mktemp -d "$dest.staging.XXXXXX")"
+trap 'rm -rf "$staging"' EXIT
+
+echo "==> 自作 skill（~/skills）"
+gh skill install "$HOME/skills" --from-local --all --dir "$staging" --force
+
+# 外部の公開 skill。1 行 = "OWNER/REPO SKILL_NAME [PIN]"。
+# 追加するときはここに 1 行足す。やめるときは行を消す（次の実行で dest からも消える）。
+external=(
+  "coji/natural-japanese natural-japanese v1.5.0"
+  # "anthropics/skills frontend-design"
+  # "vercel-labs/agent-skills react-best-practices"
+)
+for line in "${external[@]}"; do
+  # shellcheck disable=SC2086
+  set -- $line
+  repo="$1"; skill="$2"; pin="${3:-}"
+  echo "==> 外部 skill: $repo $skill ${pin:+($pin)}"
+  if [ -n "$pin" ]; then
+    gh skill install "$repo" "$skill" --dir "$staging" --force --pin "$pin"
+  else
+    gh skill install "$repo" "$skill" --dir "$staging" --force
+  fi
+done
+
+# 公開したくない skill。mise.local.toml（git 管理外）にタスクがあるときだけ呼ぶ。
+if mise tasks info skills:update:local >/dev/null 2>&1; then
+  echo "==> ローカル専用 skill"
+  SKILLS_DIR="$staging" mise run skills:update:local
+fi
+
+# ここまで全部成功してから入れ替える。途中で失敗すれば dest は手付かずで残る。
+old="$dest.old.$$"
+if [ -e "$dest" ] || [ -L "$dest" ]; then
+  mv "$dest" "$old"
+fi
+mv "$staging" "$dest" || { [ -e "$old" ] && mv "$old" "$dest"; exit 1; }
+rm -rf "$old"
+
+echo "==> 完了: $(find "$dest" -maxdepth 2 -name SKILL.md | wc -l | tr -d ' ') 件"
+'''
