@@ -37,4 +37,4 @@ brew "kayac/tap/ecspresso"
 # ──────────────────────────────────────────
 
 cask "obsidian"
-cask "cursor"
+# cask "cursor"
