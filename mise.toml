@@ -1,0 +1,33 @@
+# 新しい Mac をこのファイルから復元する。入口は ./setup.sh private|work。
+#
+# パッケージ・配置先・clone するリポジトリ・手続き的な処理をすべてここに宣言する。
+# 環境差分は mise.private.toml / mise.work.toml（どちらも git 追跡する）。
+# マシン固有で公開したくないものは mise.local.toml（git 管理外）。
+#
+# 言語・CLI ツールのバージョンはこのファイルではなく home/.config/mise/config.toml
+# に置いてある。あちらは ~/.config/mise/config.toml へリンクされ、どのディレクトリ
+# からでも効く。このファイルの宣言はこのディレクトリで mise を動かしたときだけ効く。
+
+min_version = "2026.11.11"
+
+[bootstrap.hooks]
+# 環境別 config を読まずに走ると、private / work 固有のパッケージが黙って入らない。
+# パッケージを1つも入れる前に止める。
+#
+# 判定は vars.profile の展開結果で行う。mise.private.toml と mise.work.toml が
+# それぞれ [vars] profile を定義しているので、-E private / -E work で読まれたとき
+# だけ値が入り、読まれなければ下の default が効いて NONE になる。
+#
+# 環境変数で判定してはいけない。フックの中では MISE_ENV も [env] の値も空になる
+# （実測）。vars はテンプレートとして config 読み込み時に展開されるので確実に効く。
+pre-packages = '''
+profile="{{ vars.profile | default(value='NONE') }}"
+if [ "$profile" = "NONE" ]; then
+  echo "error: 環境別 config が読まれていません。private か work のどちらかが必要です。" >&2
+  echo "  ./setup.sh private または ./setup.sh work で実行してください。" >&2
+  echo "  mise を直接叩くなら mise bootstrap -E private のように -E を付けるか、" >&2
+  echo "  ~/.zshrc.local に export MISE_ENV=private を書いてください。" >&2
+  exit 1
+fi
+echo "==> profile: $profile"
+'''
