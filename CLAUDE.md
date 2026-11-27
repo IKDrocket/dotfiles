@@ -48,5 +48,5 @@ cp home/.gitconfig.sample home/.gitconfig
 
 1. `home/` 配下に、`$HOME` での配置先と同じ相対パスで設定ファイルを置く（例: `~/.config/foo/bar` → `home/.config/foo/bar`）
 2. `link.sh` に `link_home "<home 相対パス>"` を 1 行追加する（Library 配下やファンアウトが必要な場合のみ例外セクションに `link` を追加）
-3. `.gitignore` は `/*` のホワイトリスト方式。`home/` 配下は追跡対象だが、`home/.claude/commands/*` のように個別許可している箇所へ追加する場合は `!` 行も足す
+3. `.gitignore` は `/*` のホワイトリスト方式。`home/` 配下は追跡対象だが、`shared/skills/*` のように個別許可している箇所へ追加する場合は `!` 行も足す
 4. `README.md` のリンク一覧を更新する

@@ -65,7 +65,6 @@ cp home/.gitconfig.sample home/.gitconfig
 | `home/.config/zellij/config.kdl` | `~/.config/zellij/config.kdl`                                |
 | `home/.claude/settings.json`     | `~/.claude/settings.json`                                    |
 | `home/.claude/statusline.sh`     | `~/.claude/statusline.sh`                                    |
-| `home/.claude/commands/`         | `~/.claude/commands/`                                        |
 | `shared/CLAUDE.md`               | `~/.claude/CLAUDE.md`                                        |
 | `shared/AGENTS.md`               | `~/.claude/AGENTS.md` と `~/.codex/AGENTS.md`                |
 | `shared/skills/`                 | `~/.claude/skills/` と `~/.agents/skills/`                   |
@@ -99,8 +98,7 @@ dotfiles/
 │   │   └── zellij/config.kdl
 │   └── .claude/
 │       ├── settings.json
-│       ├── statusline.sh
-│       └── commands/
+│       └── statusline.sh
 ├── shared/                  # Claude Code / Codex 共有の AI エージェント資産（1 実体を複数箇所へ配布）
 │   ├── AGENTS.md            # 共通グローバル指示（~/.claude/AGENTS.md と ~/.codex/AGENTS.md の実体）
 │   ├── CLAUDE.md            # ~/.claude/CLAUDE.md の実体。AGENTS.md を @import するだけ
