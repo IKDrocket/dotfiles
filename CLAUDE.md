@@ -5,7 +5,7 @@ Think in English, interact with the user in Japanese.
 
 ## Overview
 
-新しい Mac での開発環境を素早く再現するための dotfiles リポジトリ。シンボリックリンクで設定ファイルを管理し、全工程の入口は `setup.sh`。再実行したい工程は単体スクリプトに切り出してある。
+新しい Mac での開発環境を素早く再現するための dotfiles リポジトリ。パッケージ・配置先・clone・手続きをすべて `mise.toml` に宣言し、新規セットアップの入口は `setup.sh`、2 回目以降の再適用は `mise run apply`。
 
 ## Setup
 
@@ -20,6 +20,9 @@ cp home/.gitconfig.sample home/.gitconfig
 # シンボリックリンクのみ再作成（dotfiles メンテナンス時）
 mise dotfiles diff    # dry-run（何が変わるか表示するだけ）
 mise dotfiles apply   # 実際に反映する
+
+# 2 回目以降の再適用（全部）
+mise run apply
 
 # 一部だけ再実行
 mise bootstrap --only packages -E private   # パッケージの再インストール
