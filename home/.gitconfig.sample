@@ -2,3 +2,11 @@
 [user]
 	name = Your Name
 	email = you@example.com
+
+# プライベートリポジトリ（IKDrocket/skills）の clone に使う資格情報。
+# gh auth login が書く設定は ~/.gitconfig に入るが、dotfiles フェーズで
+# home/.gitconfig に差し替えられて消えるため、こちら側で宣言しておく。
+[credential "https://github.com"]
+	helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = !gh auth git-credential
