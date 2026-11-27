@@ -40,7 +40,10 @@ pre-dotfiles = '''
 # はそれより先に走る。新しい Mac では source が無く「source missing」になるので、
 # 空のディレクトリを先に用意して symlink を貼れるようにする。
 mkdir -p "$HOME/.agent-skills"
-bash scripts/backup-conflicting-dotfiles.sh
+# フックは「mise を起動したディレクトリ」で走る（タスクと違って config_root では
+# ない）。相対パスだとサブディレクトリから mise dotfiles apply を叩いたときに
+# exit 127 でフックが落ち、dotfiles フェーズ自体が実行されない。
+bash {{config_root}}/scripts/backup-conflicting-dotfiles.sh
 '''
 
 # [bootstrap.repos] の clone はステップ4で走る。[tasks.bootstrap] のフォールバックは
@@ -62,6 +65,22 @@ if ! gh auth status >/dev/null 2>&1; then
     exit 1
   fi
 fi
+# 認証が通っているだけでは足りない。別アカウントでログインしていると
+# gh auth status は成功し、そのまま進んでステップ4の clone で止まる。
+# そこで止まると dotfiles・tools・[tasks.bootstrap] のすべてが実行されないので、
+# 原因が分かる形でここで止める。
+if ! gh repo view IKDrocket/skills --json name >/dev/null 2>&1; then
+  echo "error: いまの gh アカウントから IKDrocket/skills が見えません。" >&2
+  echo "    このまま進むとステップ4の clone で止まり、シンボリックリンクも" >&2
+  echo "    ツールも skill も入りません。読み取り権のあるアカウントにしてください:" >&2
+  echo "      gh auth switch   # 別アカウントで既にログイン済みなら" >&2
+  echo "      gh auth login    # まだなら" >&2
+  exit 1
+fi
+# git 側の資格情報も通しておく。ただし gh が ~/.gitconfig に書いた設定は、この後の
+# dotfiles フェーズで home/.gitconfig に差し替えられて消える。恒久的な宣言は
+# home/.gitconfig.sample の [credential] 側にある。
+gh auth setup-git >/dev/null 2>&1 || true
 '''
 
 [bootstrap.packages]
@@ -220,7 +239,9 @@ external=(
   # "anthropics/skills frontend-design"
   # "vercel-labs/agent-skills react-best-practices"
 )
-for line in "${external[@]}"; do
+# ${arr[@]+...} で囲むのは、この行を全部消して配列を空にしたときに
+# set -u で unbound variable にならないようにするため（bash 4.4 未満の挙動）。
+for line in ${external[@]+"${external[@]}"}; do
   # shellcheck disable=SC2086
   set -- $line
   repo="$1"; skill="$2"; pin="${3:-}"
