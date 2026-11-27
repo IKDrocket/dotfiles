@@ -16,28 +16,42 @@ cp home/.gitconfig.sample home/.gitconfig
 ./setup.sh private
 ```
 
-`setup.sh` を実行すると以下が自動で行われます:
+`setup.sh` がやるのは mise を動かせる状態にするところまでです。
 
-1. **Xcode CLI ツール** と **Rosetta**（Apple Silicon）のインストール
-2. **Homebrew** のインストール（未インストール時）と、`mise.toml` の `[bootstrap.packages]` によるパッケージの一括インストール。共通分に加え、引数に応じて `mise.private.toml` か `mise.work.toml` の差分を 1 つ入れる
-3. **mise** による開発ランタイムのインストール
-4. **シンボリックリンク** の作成（`mise.toml` の `[dotfiles]`）
-5. **skill** の取得（`IKDrocket/skills` を `~/skills` へ clone し `~/.agent-skills` を作る）
-6. **Claude Code MCP サーバー** の登録
-7. **VS Code 拡張機能** の一括インストール
+1. **Xcode CLI ツール** と **Rosetta**（Apple Silicon）
+2. **Homebrew**
+3. **mise**（`mise.toml` の宣言を適用するのが mise 自身なので、ここだけ brew で直接入れます）
+4. `mise bootstrap -E <env>` の呼び出し
 
-5〜7 は `mise.toml` の `[tasks.bootstrap]` が引き受けます。どれかが失敗しても後続は続くので、直して `mise run apply` を再実行してください。
+残りは `mise.toml` の宣言が引き受けます。
 
-初回以降に一部だけやり直すときは、次を単体で実行します。
+| フェーズ | 宣言 | 内容 |
+| --- | --- | --- |
+| packages | `[bootstrap.packages]` | brew と cask。共通分に加え `mise.private.toml` か `mise.work.toml` の差分を 1 つ |
+| repos | `[bootstrap.repos]` | `IKDrocket/skills` を `~/skills` へ clone |
+| dotfiles | `[dotfiles]` | シンボリックリンク |
+| tools | `~/.config/mise/config.toml` の `[tools]` | 言語・CLI のバージョン |
+| task | `[tasks.bootstrap]` | skill の取得・VS Code 拡張・MCP 登録 |
+
+最後の `[tasks.bootstrap]` は、どれかが失敗しても後続を続けます。直して `mise run apply` を再実行してください。
+
+## 2 回目以降
 
 ```bash
-mise bootstrap --only packages -E private   # パッケージの再インストール
-mise dotfiles diff                 # シンボリックリンクの差分（dry-run）
-mise dotfiles apply                # シンボリックリンクの反映
-mise run mcp:setup                 # Claude Code MCP の再登録
-mise run skills:update             # skill の再取得（~/.agent-skills を作り直す）
-mise run vscode:extensions         # VS Code 拡張機能の再インストール
+mise run apply        # 全部まとめて再適用（中身は mise bootstrap --skip-dirty）
 ```
+
+一部だけやり直すときは次のとおりです。
+
+```bash
+mise bootstrap --only packages      # パッケージだけ
+mise bootstrap --only dotfiles      # シンボリックリンクだけ
+mise run skills:update              # skill だけ（~/.agent-skills を作り直す）
+mise run vscode:extensions          # VS Code 拡張だけ
+mise run mcp:setup                  # MCP の登録だけ
+```
+
+環境は `MISE_ENV`（`~/.zshrc.local` で export）か `-E private` で渡します。どちらも無いまま走らせると `pre-packages` フックが止めるので、環境固有のパッケージが黙って抜けることはありません。
 
 ### シンボリックリンクの再作成（メンテナンス時）
 
@@ -55,11 +69,6 @@ mise dotfiles apply   # 反映する
 ## 管理ファイル一覧
 
 配置先の一覧は `mise.toml` の `[dotfiles]` がそのまま一覧です。宛先をキー、リポジトリ内の実体を `source` に書いてあります。表を二重に持つと必ずずれるので、ここには書きません。
-
-```bash
-mise dotfiles diff    # 宣言と実際の差分（dry-run）
-mise dotfiles apply   # 反映
-```
 
 ## ディレクトリ構造
 
@@ -86,11 +95,12 @@ dotfiles/
 │   └── .claude/
 │       ├── settings.json
 │       └── statusline.sh
-├── shared/                  # Claude Code / Codex 共有の AI エージェント資産（1 実体を複数箇所へ配布）
-│   ├── AGENTS.md            # 共通グローバル指示（~/.claude/AGENTS.md と ~/.codex/AGENTS.md の実体）
-│   ├── CLAUDE.md            # ~/.claude/CLAUDE.md の実体。AGENTS.md を @import するだけ
-│   └── skills/              # Agent Skills 標準（SKILL.md）のスキル群
-├── claude/                  # Claude Code 関連の repo ツール（$HOME には配置しない）
+├── shared/                  # Claude Code / Codex 共有の常時読み込み指示
+│   ├── AGENTS.md            # ~/.claude/AGENTS.md と ~/.codex/AGENTS.md の実体
+│   └── CLAUDE.md            # ~/.claude/CLAUDE.md の実体。AGENTS.md を @import するだけ
+├── scripts/
+│   ├── backup-conflicting-dotfiles.sh  # pre-dotfiles フックで実ファイルを .bak へ退避
+│   └── backup-conflicting-dotfiles.test.sh
 ├── via/
 │   └── EPOMAKER Split65/    # キーボードレイアウト設定
 ├── ghostty/
@@ -98,8 +108,10 @@ dotfiles/
 └── vscode/
     ├── settings.json
     ├── keybindings.json
-    ├── extensions.txt
+    └── extensions.txt
 ```
+
+skill の実体はこのリポジトリにありません。プライベートリポジトリ `IKDrocket/skills` にあり、`mise run skills:update` が `~/.agent-skills` を作り直して `~/.claude/skills` と `~/.agents/skills` がそこを指します。
 
 ## 除外ファイル（機密情報）
 

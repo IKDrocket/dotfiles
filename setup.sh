@@ -1,7 +1,19 @@
 #!/usr/bin/env bash
+# 新しい Mac をこのリポジトリから復元する入口。
+#
+#   cp home/.zshrc.local.sample home/.zshrc.local
+#   cp home/.gitconfig.sample home/.gitconfig
+#   ./setup.sh private      # または work
+#
+# ここでやるのは mise を動かせる状態にするところまで。あとは mise.toml の宣言
+# （パッケージ・clone・シンボリックリンク・ツール）と [tasks.bootstrap]（skill の
+# 取得・VS Code 拡張・MCP 登録）が引き受ける。
+#
+# 2 回目以降の再適用は ./setup.sh ではなく mise run apply。
 set -e
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$DOTFILES_DIR"
 
 case "${1:-}" in
   private|work) ENV_NAME="$1" ;;
@@ -26,7 +38,7 @@ require_file "$DOTFILES_DIR/home/.zshrc.local" "$DOTFILES_DIR/home/.zshrc.local.
 require_file "$DOTFILES_DIR/home/.gitconfig" "$DOTFILES_DIR/home/.gitconfig.sample"
 
 # ──────────────────────────────────────────
-# 1. Xcode Command Line Tools のインストール
+# 1. Xcode Command Line Tools
 # ──────────────────────────────────────────
 xcode-select -p &>/dev/null || {
   echo "==> Installing Xcode Command Line Tools..."
@@ -35,7 +47,7 @@ xcode-select -p &>/dev/null || {
 }
 
 # ──────────────────────────────────────────
-# 2. Rosetta のインストール（Apple Silicon 向け）
+# 2. Rosetta（Apple Silicon 向け）
 # ──────────────────────────────────────────
 # Intel 製アプリの互換実行が不要な場合はコメントアウト
 if [[ "$(uname -m)" == "arm64" ]] && ! pgrep -q oahd; then
@@ -44,31 +56,36 @@ if [[ "$(uname -m)" == "arm64" ]] && ! pgrep -q oahd; then
 fi
 
 # ──────────────────────────────────────────
-# 3. Homebrew のインストール
+# 3. Homebrew
 # ──────────────────────────────────────────
 command -v brew &>/dev/null || {
   echo "==> Installing Homebrew..."
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  [[ "$(uname -m)" == "arm64" ]] && eval "$(/opt/homebrew/bin/brew shellenv)"
 }
+# 入れた直後は PATH に乗っていないので通す
+[[ -x /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv)"
 
 # ──────────────────────────────────────────
-# 5. mise でツールのインストール
+# 4. mise
 # ──────────────────────────────────────────
-if command -v mise &>/dev/null; then
-  echo "==> Installing tools via mise..."
-  mise install --config "$DOTFILES_DIR/home/.config/mise/config.toml"
-else
-  echo "==> mise not found. Skipping tool installation. Install mise and re-run."
-fi
+# mise 自身も mise.toml の [bootstrap.packages] に入っているが、それを適用する
+# のが mise なので、ここだけは brew で直接入れる。
+command -v mise &>/dev/null || {
+  echo "==> Installing mise..."
+  brew install mise
+}
+# リポジトリ直下の mise.toml / mise.<env>.toml を信頼させる。未信頼だと読まれない。
+mise trust
 
 # ──────────────────────────────────────────
-# 6. mise.toml の宣言をまとめて適用する
+# 5. mise.toml の宣言をまとめて適用する
 # ──────────────────────────────────────────
-# パッケージ・clone・シンボリックリンク・ツールと、[tasks.bootstrap]（skill の
-# 取得・VS Code 拡張・MCP 登録）までここで走る。
 mise bootstrap -E "$ENV_NAME"
 
 echo ""
-echo "==> Setup complete! Reloading shell..."
-exec $SHELL -l
+echo "==> Setup complete!"
+echo "    2 回目以降の再適用: mise run apply"
+echo "    ~/.zshrc.local に export MISE_ENV=$ENV_NAME を書いておくと -E が省ける"
+echo ""
+echo "==> Reloading shell..."
+exec "$SHELL" -l

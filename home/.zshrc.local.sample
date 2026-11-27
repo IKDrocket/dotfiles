@@ -5,5 +5,12 @@
 # source "$HOME/.config/zsh/private.zsh"
 # source "$HOME/.config/zsh/work.zsh"
 
+# mise にどちらの環境か伝える。書いておくと mise run apply や mise bootstrap で
+# -E private / -E work を省ける。上の source と同じ側を選ぶ。
+# 外し忘れても、環境別 config を読まずに bootstrap すると pre-packages フックが
+# 止めるので、気づかないまま環境固有パッケージが抜けることはない。
+# export MISE_ENV=private
+# export MISE_ENV=work
+
 # alias awsstg='export ENV=stg && export AWS_ACCOUNT_ID=000000000000 && export AWS_PROFILE=example-stg'
 # alias awsprd='export ENV=prd && export AWS_ACCOUNT_ID=000000000000 && export AWS_PROFILE=example-prd'
