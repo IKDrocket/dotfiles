@@ -1,2 +1,0 @@
-# 仕事環境だけでインストールする Homebrew パッケージ。
-# 共通分は Brewfile。このファイルは ./setup.sh work のとき入れる。

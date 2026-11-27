@@ -5,14 +5,10 @@
 
 # --- 追跡するファイル ---
 !/.gitignore
-!/Brewfile
-!/Brewfile.private
-!/Brewfile.work
 !/CLAUDE.md
 !/README.md
 !/setup.sh
 !/link.sh
-!/brew.sh
 !/mise.toml
 !/mise.private.toml
 !/mise.work.toml

@@ -1,0 +1,29 @@
+# プライベート環境だけで入れるパッケージ。共通分は mise.toml。
+# ./setup.sh private（= mise bootstrap -E private）のときだけ読まれる。
+
+# mise.toml の pre-packages ガードがこの値の展開結果を見る。
+# この行を消すと private 環境で bootstrap が止まる。
+[vars]
+profile = "private"
+
+# カスタム tap。値は URL 文字列でなければならない（テーブルを渡すとパースエラー）。
+# 下の trivy と ecspresso がこの tap の式。共通側ではなくここに置くのは、
+# 対応する式が private にしかなく、work 環境で不要な tap を踏ませないため。
+[bootstrap.brew.taps]
+"aquasecurity/trivy" = "https://github.com/aquasecurity/homebrew-trivy"
+"kayac/tap" = "https://github.com/kayac/homebrew-tap"
+
+[bootstrap.packages]
+"brew:ghostscript" = {}
+
+# ── 開発ツール ──
+"brew:aquasecurity/trivy/trivy" = {}   # コンテナ脆弱性スキャン
+"brew:golang-migrate" = {}
+"brew:direnv" = {}
+"brew:diffnav" = {}
+"brew:session-manager-plugin" = {}
+"brew:kayac/tap/ecspresso" = {}
+
+# ── デスクトップアプリケーション ──
+"brew-cask:obsidian" = {}
+# "brew-cask:cursor" — 一旦使わない（0118056 でコメントアウト）

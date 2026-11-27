@@ -19,7 +19,7 @@ cp home/.gitconfig.sample home/.gitconfig
 `setup.sh` を実行すると以下が自動で行われます:
 
 1. **Xcode CLI ツール** と **Rosetta**（Apple Silicon）のインストール
-2. **Homebrew** のインストール（未インストール時）と Brewfile の一括インストール。共通の `Brewfile` に加え、引数に応じて `Brewfile.private` か `Brewfile.work` を 1 つ入れる
+2. **Homebrew** のインストール（未インストール時）と、`mise.toml` の `[bootstrap.packages]` によるパッケージの一括インストール。共通分に加え、引数に応じて `mise.private.toml` か `mise.work.toml` の差分を 1 つ入れる
 3. **mise** による開発ランタイムのインストール
 4. **シンボリックリンク** の作成（link.sh 実行）
 5. **Claude Code MCP サーバー** の登録（claude/setup-mcp.sh 実行）
@@ -28,7 +28,7 @@ cp home/.gitconfig.sample home/.gitconfig
 初回以降に一部だけやり直すときは、次を単体で実行します。
 
 ```bash
-./brew.sh private                  # Brewfile の再インストール（引数は private か work）
+mise bootstrap --only packages -E private   # パッケージの再インストール
 ./link.sh                          # シンボリックリンク（dry-run）
 ./link.sh --apply
 ./claude/setup-mcp.sh              # Claude Code MCP の再登録
@@ -78,10 +78,9 @@ cp home/.gitconfig.sample home/.gitconfig
 dotfiles/
 ├── setup.sh                 # セットアップスクリプト（メインエントリポイント）
 ├── link.sh                  # シンボリックリンク作成スクリプト
-├── brew.sh                  # Brewfile のインストール
-├── Brewfile                 # Homebrew 共通パッケージ
-├── Brewfile.private         # プライベート環境だけのパッケージ
-├── Brewfile.work            # 仕事環境だけのパッケージ
+├── mise.toml                # 共通の宣言（パッケージ・配置先・clone・タスク）
+├── mise.private.toml        # プライベート環境だけの差分
+├── mise.work.toml           # 仕事環境だけの差分
 ├── .gitignore
 ├── README.md
 ├── CLAUDE.md
