@@ -22,7 +22,7 @@ cp home/.gitconfig.sample home/.gitconfig
 ./link.sh --apply   # 実際に反映する
 
 # 一部だけ再実行
-./brew.sh private                  # Brewfile（引数は private か work）
+mise bootstrap --only packages -E private   # パッケージの再インストール
 ./claude/setup-mcp.sh
 ./claude/sync-skills.sh
 ./vscode/install-extensions.sh
@@ -40,7 +40,7 @@ cp home/.gitconfig.sample home/.gitconfig
 ## Key Files
 
 - **`home/`** — `$HOME` のミラー。配下のファイルは同じ相対パスで `~` にリンクされる。
-- **`Brewfile`** — Homebrew の共通パッケージ。環境差分は `Brewfile.private` か `Brewfile.work`。どちらを入れるかは `./setup.sh private` または `./setup.sh work`。zsh の選択は `~/.zshrc.local` が `private.zsh` か `work.zsh` を source する。
+- **`mise.toml`** — 共通の宣言。パッケージは `[bootstrap.packages]`（`brew:X` と `brew-cask:X`）。環境差分は `mise.private.toml` か `mise.work.toml` で、どちらを読むかは `./setup.sh private` または `./setup.sh work`（`mise bootstrap -E <env>` に渡る）。環境別 config を読まずに走ると `pre-packages` フックが止める。zsh の選択は `~/.zshrc.local` が `private.zsh` か `work.zsh` を source する。
 - **`shared/`** — Claude Code / Codex 共有の AI エージェント資産。`AGENTS.md`（共通グローバル指示）と `skills/`（Agent Skills 標準の SKILL.md 群）。両ツールのグローバルパスに同じ実体をリンクする（1 実体 → 複数箇所なので `home/` ミラーではなく例外扱い）。Claude Code は `AGENTS.md` を読まないため、`CLAUDE.md`（`@~/.claude/AGENTS.md` を import するだけの薄いファイル）を経由させる。
 - **`claude/`** — Claude Code 関連の repo ツールで `$HOME` には配置しない（`setup-mcp.sh`・`sync-skills.sh`・`skills-manifest.txt`）。グローバル設定の実体は `home/.claude/` 側にある。
 

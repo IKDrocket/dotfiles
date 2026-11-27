@@ -31,3 +31,68 @@ if [ "$profile" = "NONE" ]; then
 fi
 echo "==> profile: $profile"
 '''
+
+[bootstrap.packages]
+# Brewfile から移したもの。brew "X" は "brew:X"、cask "X" は "brew-cask:X"。
+# 環境固有のものは mise.private.toml / mise.work.toml。
+
+# ── シェル ──
+"brew:zsh-autosuggestions" = {}
+"brew:zsh-completions" = {}
+"brew:zsh-syntax-highlighting" = {}
+"brew:starship" = {}
+
+# ── CLI ユーティリティ ──
+"brew:curl" = {}
+"brew:wget" = {}
+"brew:gawk" = {}
+"brew:gnu-time" = {}
+"brew:jq" = {}
+"brew:tree" = {}
+"brew:peco" = {}
+"brew:fd" = {}
+
+# ── Git ──
+"brew:git" = {}
+"brew:git-secrets" = {}
+"brew:gh" = {}
+
+# ── 開発ツール ──
+"brew:neovim" = {}
+"brew:zellij" = {}              # ターミナルマルチプレクサ
+"brew:ripgrep" = {}             # Telescope live_grep の必須依存
+"brew:mise" = {}                # ランタイムバージョン管理
+"brew:uv" = {}                  # Python パッケージマネージャ（uvx で MCP サーバー実行に必要）
+"brew:shellcheck" = {}          # bash-language-server が診断に使用
+"brew:shfmt" = {}               # Shell スクリプトフォーマッタ
+"brew:openjdk" = {}
+"brew:plantuml" = {}            # PlantUML ダイアグラム生成
+"brew:graphviz" = {}            # Graphviz ダイアグラム生成
+"brew:hadolint" = {}            # Dockerfile linter
+"brew:agent-browser" = {}
+"brew:playwright-cli" = {}
+"brew:gh-dash" = {}
+"brew:tftui" = {}               # Terraform UI
+"brew:leaf-markdown-viewer" = {}
+
+# ── デスクトップアプリケーション ──
+"brew-cask:ghostty" = {}
+"brew-cask:font-udev-gothic" = {}   # Ghostty の日本語。JetBrains Mono に字形サイズを合わせてある
+"brew-cask:visual-studio-code" = {}
+"brew-cask:docker-desktop" = {}
+"brew-cask:google-chrome" = {}
+"brew-cask:slack" = {}
+"brew-cask:discord" = {}
+"brew-cask:figma" = {}
+"brew-cask:fuwari" = {}
+"brew-cask:amical" = {}
+"brew-cask:appcleaner" = {}
+# "brew-cask:bettertouchtool" — brew でのインストールは非推奨のため手動で入れる
+"brew-cask:claude-code" = {}
+"brew-cask:google-drive" = {}
+"brew-cask:google-japanese-ime" = {}
+"brew-cask:istat-menus" = {}
+"brew-cask:meetingbar" = {}
+"brew-cask:monitorcontrol" = {}
+"brew-cask:raycast" = {}
+"brew-cask:betterdisplay" = {}
