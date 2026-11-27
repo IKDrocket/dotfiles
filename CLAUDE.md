@@ -23,9 +23,9 @@ mise dotfiles apply   # 実際に反映する
 
 # 一部だけ再実行
 mise bootstrap --only packages -E private   # パッケージの再インストール
-./claude/setup-mcp.sh
+mise run mcp:setup                          # MCP の再登録
 mise run skills:update                      # skill の再取得
-./vscode/install-extensions.sh
+mise run vscode:extensions                  # VS Code 拡張の再インストール
 ```
 
 `mise dotfiles diff` が dry-run。`mise dotfiles apply` で反映する。宛先に実ファイルがあると `apply` は上書きを拒否して止まるため、`pre-dotfiles` フックの `scripts/backup-conflicting-dotfiles.sh` が先に `.bak` へ退避する。
@@ -42,7 +42,6 @@ mise run skills:update                      # skill の再取得
 - **`mise.toml`** — 共通の宣言。パッケージは `[bootstrap.packages]`（`brew:X` と `brew-cask:X`）。環境差分は `mise.private.toml` か `mise.work.toml` で、どちらを読むかは `./setup.sh private` または `./setup.sh work`（`mise bootstrap -E <env>` に渡る）。環境別 config を読まずに走ると `pre-packages` フックが止める。zsh の選択は `~/.zshrc.local` が `private.zsh` か `work.zsh` を source する。
 - **`shared/`** — Claude Code / Codex 共有の常時読み込み指示。`AGENTS.md`（共通グローバル指示）と `CLAUDE.md`。両ツールのグローバルパスに同じ実体をリンクする。Claude Code は `AGENTS.md` を読まないため、`CLAUDE.md`（`@~/.claude/AGENTS.md` を import するだけの薄いファイル）を経由させる。
 - **skill** — 実体は別のプライベートリポジトリ `IKDrocket/skills`（`~/skills` へ clone）。`mise run skills:update` が作業用ディレクトリに自作と外部をすべて入れてから `~/.agent-skills` と丸ごと入れ替え、`~/.claude/skills` と `~/.agents/skills` はそこへの symlink。`~/.claude/skills` の symlink を貼り直すときだけ Claude Code を終了する（セッション実行中の変更は巻き戻される）。
-- **`claude/`** — Claude Code 関連の repo ツールで `$HOME` には配置しない（`setup-mcp.sh`）。グローバル設定の実体は `home/.claude/` 側にある。
 
 ## Adding a New Dotfile
 

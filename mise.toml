@@ -103,7 +103,9 @@ fi
 "brew:hadolint" = {}            # Dockerfile linter
 "brew:agent-browser" = {}
 "brew:playwright-cli" = {}
-"brew:gh-dash" = {}
+# "brew:gh-dash" — Homebrew に formula が無く、旧 Brewfile の brew "gh-dash" は
+#   最初から解決できていなかった（未インストールのまま）。gh の拡張として入れる:
+#     gh extension install dlvhdr/gh-dash
 "brew:tftui" = {}               # Terraform UI
 "brew:leaf-markdown-viewer" = {}
 
@@ -188,7 +190,7 @@ fi
 "~/skills" = { url = "https://github.com/IKDrocket/skills.git" }
 
 [tasks."skills:update"]
-description = "~/.claude/skills を作り直して入れ替える"
+description = "~/.agent-skills を作り直して入れ替える（~/.claude/skills と ~/.agents/skills がここを指す）"
 run = '''
 set -euo pipefail
 
@@ -245,4 +247,68 @@ mv "$staging" "$dest" || { [ -e "$old" ] && mv "$old" "$dest"; exit 1; }
 rm -rf "$old"
 
 echo "==> 完了: $(find "$dest" -maxdepth 2 -name SKILL.md | wc -l | tr -d ' ') 件"
+'''
+
+[tasks."vscode:extensions"]
+description = "vscode/extensions.txt の拡張機能を一括インストールする"
+run = '''
+set -euo pipefail
+
+if ! command -v code >/dev/null 2>&1; then
+  echo "==> VS Code CLI (code) が無いので飛ばします。有効にしてから: mise run vscode:extensions" >&2
+  exit 0
+fi
+
+echo "==> VS Code 拡張機能をインストールします"
+# mise に VS Code 拡張のバックエンドは無いため extensions.txt を残している。
+# 既に入っているものは code 側が skip するので何度実行しても同じ結果になる。
+xargs -L 1 code --install-extension < vscode/extensions.txt
+'''
+
+[tasks."mcp:setup"]
+description = "Claude Code の MCP サーバーを user スコープで登録する"
+run = '''
+set -euo pipefail
+
+if ! command -v claude >/dev/null 2>&1; then
+  echo "==> Claude Code が無いので飛ばします。入れてから: mise run mcp:setup" >&2
+  exit 0
+fi
+
+echo "==> MCP サーバーを登録します"
+# 既に登録済みのものは claude 側がエラーを返すので、1 件ずつ失敗を飲んで続ける。
+claude mcp add --scope user playwright mise x -- npx -y @playwright/mcp@latest || true
+claude mcp add --scope user context7 mise x -- npx -y @upstash/context7-mcp || true
+claude mcp add --scope user chrome-devtools mise x -- npx -y chrome-devtools-mcp@latest || true
+
+echo "==> 確認は claude mcp list"
+'''
+
+[tasks.bootstrap]
+description = "宣言で書けない手順（mise bootstrap のステップ9で自動実行される）"
+run = '''
+# ここは mise bootstrap の最後に毎回走る。何度実行しても同じ結果になるように書く。
+# どれかが失敗しても後続は続け、直して mise run apply を再実行すれば済む形にする。
+set -uo pipefail
+
+ok=0
+
+mise run skills:update || { echo "!!! skill の導入に失敗しました。直して: mise run apply" >&2; ok=1; }
+mise run vscode:extensions || { echo "!!! VS Code 拡張の導入に失敗しました。直して: mise run apply" >&2; ok=1; }
+mise run mcp:setup || { echo "!!! MCP の登録に失敗しました。直して: mise run apply" >&2; ok=1; }
+
+if [ "$ok" -ne 0 ]; then
+  echo "" >&2
+  echo "宣言分の適用は終わっています。上の失敗だけ直して mise run apply を再実行してください。" >&2
+fi
+exit 0
+'''
+
+[tasks.apply]
+description = "日常の再適用。宣言を実機に反映し直す"
+run = '''
+set -euo pipefail
+# clone 済みリポジトリに未コミット変更があると repos が失敗するため --skip-dirty を付ける。
+# 環境は MISE_ENV（~/.zshrc.local で export）か -E で渡す。未指定なら pre-packages が止める。
+mise bootstrap --skip-dirty
 '''

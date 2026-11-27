@@ -21,7 +21,7 @@ profile = "private"
 "brew:golang-migrate" = {}
 "brew:direnv" = {}
 "brew:diffnav" = {}
-"brew:session-manager-plugin" = {}
+"brew-cask:session-manager-plugin" = {}   # formula ではなく cask（旧 Brewfile は brew "..." と誤記していた）
 "brew:kayac/tap/ecspresso" = {}
 
 # ── デスクトップアプリケーション ──
