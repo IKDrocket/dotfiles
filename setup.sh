@@ -3,7 +3,7 @@
 #
 #   cp home/.zshrc.local.sample home/.zshrc.local
 #   cp home/.gitconfig.sample home/.gitconfig
-#   ./setup.sh private      # または work
+#   ./setup.sh
 #
 # ここでやるのは mise を動かせる状態にするところまで。あとは mise.toml の宣言
 # （パッケージ・clone・シンボリックリンク・ツール）と [tasks.bootstrap]（skill の
@@ -15,15 +15,17 @@ set -e
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$DOTFILES_DIR"
 
-case "${1:-}" in
-  private|work) ENV_NAME="$1" ;;
-  *)
-    echo "Usage: $0 private|work" >&2
-    exit 1
-    ;;
-esac
+# 環境プロファイル（private / work）は廃止した。この端末だけのパッケージは
+# mise.local.toml に書く。旧習で引数を付けて叩いたときに黙って無視しないよう、
+# インストールを何も始める前に止める。
+if [[ $# -gt 0 ]]; then
+  echo "error: この入口は引数を取りません（渡された: $*）" >&2
+  echo "  ./setup.sh だけで実行してください。" >&2
+  echo "  この端末だけのパッケージは mise.local.toml に書きます（見本: mise.local.toml.sample）。" >&2
+  exit 1
+fi
 
-echo "==> Starting dotfiles setup from: $DOTFILES_DIR ($ENV_NAME)"
+echo "==> Starting dotfiles setup from: $DOTFILES_DIR"
 
 require_file() {
   local path="$1"
@@ -74,18 +76,17 @@ command -v mise &>/dev/null || {
   echo "==> Installing mise..."
   brew install mise
 }
-# リポジトリ直下の mise.toml / mise.<env>.toml を信頼させる。未信頼だと読まれない。
+# リポジトリ直下の mise.toml / mise.local.toml を信頼させる。未信頼だと読まれない。
 mise trust
 
 # ──────────────────────────────────────────
 # 5. mise.toml の宣言をまとめて適用する
 # ──────────────────────────────────────────
-mise bootstrap -E "$ENV_NAME"
+mise bootstrap
 
 echo ""
 echo "==> Setup complete!"
 echo "    2 回目以降の再適用: mise run apply"
-echo "    ~/.zshrc.local に export MISE_ENV=$ENV_NAME を書いておくと -E が省ける"
 echo ""
 echo "==> Reloading shell..."
 exec "$SHELL" -l
