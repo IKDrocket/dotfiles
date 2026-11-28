@@ -43,7 +43,7 @@ mise run vscode:extensions                  # VS Code 拡張の再インスト�
 
 - **`home/`** — `$HOME` のミラー。配下のファイルは同じ相対パスで `~` にリンクされる。
 - **`mise.toml`** — 共通の宣言。パッケージは `[bootstrap.packages]`（`brew:X` と `brew-cask:X`）。この端末だけのパッケージは `mise.local.toml`（git 管理外。見本は `mise.local.toml.sample`）に書く。同じディレクトリにあれば常に読まれるので `-E` や `MISE_ENV` は不要。マージは足し算だけなので、共通から外したいものは `mise.toml` の側を消す。この端末だけのシェル設定は `~/.zshrc.local` に直接書く。
-- **`shared/`** — Claude Code / Codex 共有の常時読み込み指示。`AGENTS.md`（共通グローバル指示）と `CLAUDE.md`。両ツールのグローバルパスに同じ実体をリンクする。Claude Code は `AGENTS.md` を読まないため、`CLAUDE.md`（`@~/.claude/AGENTS.md` を import するだけの薄いファイル）を経由させる。
+- **`agents/`** — Claude Code / Codex 共有の常時読み込み指示。`AGENTS.md`（共通グローバル指示）と `CLAUDE.md`。両ツールのグローバルパスに同じ実体をリンクする。Claude Code は `AGENTS.md` を読まないため、`CLAUDE.md`（`@~/.claude/AGENTS.md` を import するだけの薄いファイル）を経由させる。
 - **skill** — 実体は別のプライベートリポジトリ `IKDrocket/skills`（`~/skills` へ clone）。`mise run skills:update` が作業用ディレクトリに自作と外部をすべて入れてから `~/.agent-skills` と丸ごと入れ替え、`~/.claude/skills` と `~/.agents/skills` はそこへの symlink。`~/.claude/skills` の symlink を貼り直すときだけ Claude Code を終了する（セッション実行中の変更は巻き戻される）。
 
 ## Adding a New Dotfile

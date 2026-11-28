@@ -119,7 +119,7 @@ dotfiles/
 │   └── .claude/
 │       ├── settings.json
 │       └── statusline.sh
-├── shared/                  # Claude Code / Codex 共有の常時読み込み指示
+├── agents/                  # Claude Code / Codex 共有の常時読み込み指示
 │   ├── AGENTS.md            # ~/.claude/AGENTS.md と ~/.codex/AGENTS.md の実体
 │   └── CLAUDE.md            # ~/.claude/CLAUDE.md の実体。AGENTS.md を @import するだけ
 ├── scripts/

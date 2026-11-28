@@ -159,9 +159,9 @@ gh auth setup-git >/dev/null 2>&1 || true
 # CLAUDE.md を経由させる。Codex は AGENTS.md を直接読む。
 "~/.claude/settings.json" = { source = "home/.claude/settings.json", mode = "symlink" }
 "~/.claude/statusline.sh" = { source = "home/.claude/statusline.sh", mode = "symlink" }
-"~/.claude/CLAUDE.md" = { source = "shared/CLAUDE.md", mode = "symlink" }
-"~/.claude/AGENTS.md" = { source = "shared/AGENTS.md", mode = "symlink" }
-"~/.codex/AGENTS.md" = { source = "shared/AGENTS.md", mode = "symlink" }
+"~/.claude/CLAUDE.md" = { source = "agents/CLAUDE.md", mode = "symlink" }
+"~/.claude/AGENTS.md" = { source = "agents/AGENTS.md", mode = "symlink" }
+"~/.codex/AGENTS.md" = { source = "agents/AGENTS.md", mode = "symlink" }
 # skill の実体はプライベートリポジトリにあり、~/.agent-skills は
 # mise run skills:update が毎回作り直す。だからその中身はここに書かない。
 # エージェント側はどちらも ~/.agent-skills への symlink にする。
