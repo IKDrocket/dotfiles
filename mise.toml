@@ -89,21 +89,21 @@ gh auth setup-git >/dev/null 2>&1 || true
 
 # ── 開発ツール ──
 "brew:neovim" = {}
-"brew:zellij" = {}              # ターミナルマルチプレクサ
-"brew:ripgrep" = {}             # Telescope live_grep の必須依存
-"brew:mise" = {}                # ランタイムバージョン管理
-"brew:uv" = {}                  # Python パッケージマネージャ（uvx で MCP サーバー実行に必要）
-"brew:shellcheck" = {}          # bash-language-server が診断に使用
-"brew:shfmt" = {}               # Shell スクリプトフォーマッタ
+"brew:zellij" = {}         # ターミナルマルチプレクサ
+"brew:ripgrep" = {}        # Telescope live_grep の必須依存
+"brew:mise" = {}           # ランタイムバージョン管理
+"brew:uv" = {}             # Python パッケージマネージャ（uvx で MCP サーバー実行に必要）
+"brew:shellcheck" = {}     # bash-language-server が診断に使用
+"brew:shfmt" = {}          # Shell スクリプトフォーマッタ
 "brew:openjdk" = {}
-"brew:plantuml" = {}            # PlantUML ダイアグラム生成
-"brew:graphviz" = {}            # Graphviz ダイアグラム生成
-"brew:hadolint" = {}            # Dockerfile linter
+"brew:plantuml" = {}       # PlantUML ダイアグラム生成
+"brew:graphviz" = {}       # Graphviz ダイアグラム生成
+"brew:hadolint" = {}       # Dockerfile linter
 "brew:agent-browser" = {}
 "brew:playwright-cli" = {}
 # "brew:gh-dash" — Homebrew に formula が無いため、gh の拡張として入れる:
 #     gh extension install dlvhdr/gh-dash
-"brew:tftui" = {}               # Terraform UI
+"brew:tftui" = {}          # Terraform UI
 "brew:leaf-markdown-viewer" = {}
 
 # ── デスクトップアプリケーション ──
@@ -222,11 +222,7 @@ gh skill install "$HOME/skills" --from-local --all --dir "$staging" --force
 
 # 外部の公開 skill。1 行 = "OWNER/REPO SKILL_NAME [PIN]"。
 # 追加するときはここに 1 行足す。やめるときは行を消す（次の実行で dest からも消える）。
-external=(
-  "coji/natural-japanese natural-japanese v1.5.0"
-  # "anthropics/skills frontend-design"
-  # "vercel-labs/agent-skills react-best-practices"
-)
+external=()
 # ${arr[@]+...} で囲むのは、この行を全部消して配列を空にしたときに
 # set -u で unbound variable にならないようにするため（bash 4.4 未満の挙動）。
 for line in ${external[@]+"${external[@]}"}; do
