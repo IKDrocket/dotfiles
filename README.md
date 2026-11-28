@@ -11,9 +11,8 @@ git clone https://github.com/ikdrocket/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 cp home/.zshrc.local.sample home/.zshrc.local
 cp home/.gitconfig.sample home/.gitconfig
-# .zshrc.local で読む zsh 断片を選び、.gitconfig に自分の名前とメールを書いてから。
-# 引数は private か work。
-./setup.sh private
+# .zshrc.local にこの端末だけの設定を書き、.gitconfig に自分の名前とメールを書いてから。
+./setup.sh
 ```
 
 `setup.sh` がやるのは mise を動かせる状態にするところまでです。
@@ -27,7 +26,7 @@ cp home/.gitconfig.sample home/.gitconfig
 
 | フェーズ | 宣言 | 内容 |
 | --- | --- | --- |
-| packages | `[bootstrap.packages]` | brew と cask。共通分に加え `mise.private.toml` か `mise.work.toml` の差分を 1 つ |
+| packages | `[bootstrap.packages]` | brew と cask。共通の `mise.toml` に、この端末だけの `mise.local.toml` が足される |
 | repos | `[bootstrap.repos]` | `IKDrocket/skills` を `~/skills` へ clone |
 | dotfiles | `[dotfiles]` | シンボリックリンク |
 | tools | `~/.config/mise/config.toml` の `[tools]` | 言語・CLI のバージョン |
@@ -51,7 +50,9 @@ mise run vscode:extensions          # VS Code 拡張だけ
 mise run mcp:setup                  # MCP の登録だけ
 ```
 
-環境は `MISE_ENV`（`~/.zshrc.local` で export）か `-E private` で渡します。どちらも無いまま走らせると `pre-packages` フックが止めるので、環境固有のパッケージが黙って抜けることはありません。
+この端末だけのパッケージは `mise.local.toml` が足します。`mise.toml` と同じディレクトリにあれば常に読まれるので、`-E` や `MISE_ENV` は要りません。
+
+マージは足し算だけです。`mise.local.toml` から共通の宣言を取り消すことはできないので、共通から外したいものは `mise.toml` の側を消します。
 
 ### シンボリックリンクの再作成（メンテナンス時）
 
@@ -76,8 +77,7 @@ mise dotfiles apply   # 反映する
 dotfiles/
 ├── setup.sh                 # セットアップスクリプト（メインエントリポイント）
 ├── mise.toml                # 共通の宣言（パッケージ・配置先・clone・タスク）
-├── mise.private.toml        # プライベート環境だけの差分
-├── mise.work.toml           # 仕事環境だけの差分
+├── mise.local.toml.sample  # この端末だけの差分の見本（実体は git 管理外）
 ├── .gitignore
 ├── README.md
 ├── CLAUDE.md
@@ -87,7 +87,6 @@ dotfiles/
 │   ├── .gitconfig.sample  # ~/.gitconfig の見本（実体は git 管理外）
 │   ├── .vimrc
 │   ├── .config/
-│   │   ├── zsh/             # private.zsh / work.zsh（~/.zshrc.local から読む）
 │   │   ├── mise/config.toml
 │   │   ├── starship.toml
 │   │   ├── nvim/            # lazy.nvim ベースの Neovim 設定
