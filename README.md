@@ -4,14 +4,16 @@
 
 ## セットアップ
 
-見本をコピーしてから `setup.sh` を実行します。見本のコピーが無いと `setup.sh` はエラーで止まります。
+見本をコピーしてから `setup.sh` を実行します。`.zshrc.local` と `.gitconfig` のコピーが無いと `setup.sh` はエラーで止まります。`mise.local.toml` だけは任意です。
 
 ```bash
 git clone https://github.com/ikdrocket/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 cp home/.zshrc.local.sample home/.zshrc.local
 cp home/.gitconfig.sample home/.gitconfig
-# .zshrc.local にこの端末だけの設定を書き、.gitconfig に自分の名前とメールを書いてから。
+cp mise.local.toml.sample mise.local.toml   # 任意。この端末だけのパッケージを入れるなら
+# .zshrc.local にこの端末だけの設定を、.gitconfig に自分の名前とメールを、
+# mise.local.toml にこの端末だけのパッケージを書いてから。
 ./setup.sh
 ```
 
@@ -100,14 +102,14 @@ mise run apply
 dotfiles/
 ├── setup.sh                 # セットアップスクリプト（メインエントリポイント）
 ├── mise.toml                # 共通の宣言（パッケージ・配置先・clone・タスク）
-├── mise.local.toml.sample  # この端末だけの差分の見本（実体は git 管理外）
+├── mise.local.toml.sample   # この端末だけの差分の見本（実体は git 管理外）
 ├── .gitignore
 ├── README.md
 ├── CLAUDE.md
 ├── home/                    # $HOME のミラー（配下がそのまま ~ に配置される）
 │   ├── .zshrc
-│   ├── .zshrc.local.sample # ~/.zshrc.local の見本（実体は git 管理外）
-│   ├── .gitconfig.sample  # ~/.gitconfig の見本（実体は git 管理外）
+│   ├── .zshrc.local.sample  # ~/.zshrc.local の見本（実体は git 管理外）
+│   ├── .gitconfig.sample    # ~/.gitconfig の見本（実体は git 管理外）
 │   ├── .vimrc
 │   ├── .config/
 │   │   ├── mise/config.toml
