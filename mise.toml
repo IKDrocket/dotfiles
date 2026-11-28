@@ -10,6 +10,11 @@
 
 min_version = "2026.11.11"
 
+[vars]
+# 自作 skill の実体があるリポジトリ。fork したときに直すのはここ 1 か所。
+# [bootstrap.repos] の clone 先 URL と、pre-repos の可視性チェックが参照する。
+skills_repo = "IKDrocket/skills"
+
 [bootstrap.hooks]
 # mise dotfiles apply は宛先に実体があると止まる（--force は退避せず上書きする）。
 # 新しい Mac では ~/.zshrc や VS Code の settings.json が実ファイルで先に
@@ -35,7 +40,7 @@ if ! command -v gh >/dev/null 2>&1; then
 fi
 if ! gh auth status >/dev/null 2>&1; then
   echo "==> gh にログインしていません。" >&2
-  echo "    プライベートリポジトリ IKDrocket/skills を clone するため、" >&2
+  echo "    プライベートリポジトリ {{ vars.skills_repo }} を clone するため、" >&2
   echo "    読み取り権のあるアカウントで認証します。" >&2
   if [ -t 0 ]; then
     gh auth login
@@ -48,12 +53,14 @@ fi
 # gh auth status は成功し、そのまま進んでステップ4の clone で止まる。
 # そこで止まると dotfiles・tools・[tasks.bootstrap] のすべてが実行されないので、
 # 原因が分かる形でここで止める。
-if ! gh repo view IKDrocket/skills --json name >/dev/null 2>&1; then
-  echo "error: いまの gh アカウントから IKDrocket/skills が見えません。" >&2
+if ! gh repo view "{{ vars.skills_repo }}" --json name >/dev/null 2>&1; then
+  echo "error: いまの gh アカウントから {{ vars.skills_repo }} が見えません。" >&2
   echo "    このまま進むとステップ4の clone で止まり、シンボリックリンクも" >&2
   echo "    ツールも skill も入りません。読み取り権のあるアカウントにしてください:" >&2
   echo "      gh auth switch   # 別アカウントで既にログイン済みなら" >&2
   echo "      gh auth login    # まだなら" >&2
+  echo "    別のリポジトリを使うなら mise.toml の [vars] skills_repo を書き換える。" >&2
+  echo "    自作 skill を使わないなら [bootstrap.repos] の行とこのチェックを消す。" >&2
   exit 1
 fi
 # git 側の資格情報も通しておく。ただし gh が ~/.gitconfig に書いた設定は、この後の
@@ -194,7 +201,7 @@ gh auth setup-git >/dev/null 2>&1 || true
 [bootstrap.repos]
 # 自作 skill の実体。プライベートリポジトリなので gh の認証が必要（pre-repos を参照）。
 # clone 済みで未コミット変更があると失敗するため、日常の再適用には --skip-dirty を付ける。
-"~/skills" = { url = "https://github.com/IKDrocket/skills.git" }
+"~/skills" = { url = "https://github.com/{{ vars.skills_repo }}.git" }
 
 [tasks."skills:update"]
 description = "~/.agent-skills を作り直して入れ替える（~/.claude/skills と ~/.agents/skills がここを指す）"
