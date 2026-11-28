@@ -69,29 +69,6 @@ mise dotfiles apply   # 反映する
 
 やめる dotfile は行を消すだけでは symlink が残ります。`mode = "absent"` を立てて `apply` してください。
 
-## もう一台の Mac に行き渡らせる
-
-`mise.local.toml` と `~/.zshrc.local` は git 管理外なので、`pull` しただけでは揃いません。環境プロファイル（`private` / `work`）を使っていた Mac では、**`apply` の前に** シェルの参照を外してください。順番を逆にするとログインのたびに `source: no such file or directory` が出ます。
-
-```bash
-cd ~/dotfiles && git pull
-
-# 1. 先に ~/.zshrc.local から廃止した参照を外す
-#    - source "$HOME/.config/zsh/private.zsh" / work.zsh の行を削る
-#      （中身が要るなら、その行の代わりに alias などを直接書く）
-#    - export MISE_ENV=... の行を削る（もう読まれない）
-
-# 2. そのあとで symlink を消させる
-mise dotfiles apply        # ~/.config/zsh/*.zsh が removed と出る
-rmdir ~/.config/zsh        # 空になったディレクトリを片付ける
-
-# 3. この端末だけのパッケージを宣言する（任意）
-cp mise.local.toml.sample mise.local.toml
-mise run apply
-```
-
-`mise.toml` の `[dotfiles]` にある `# ── 退役中 ──` の `absent` 行は、両方の Mac がこの手順を終えてから削ってください。先に削ると mise が symlink に触らなくなり、宛先の無いリンクが残ります（`mise dotfiles diff` にも出ません）。
-
 ## 管理ファイル一覧
 
 配置先の一覧は `mise.toml` の `[dotfiles]` がそのまま一覧です。宛先をキー、リポジトリ内の実体を `source` に書いてあります。表を二重に持つと必ずずれるので、ここには書きません。
@@ -156,3 +133,26 @@ ls -la ~ | grep '\->'
 ls -la ~/.config/mise/
 ls -la ~/Library/Application\ Support/Code/User/
 ```
+
+## 環境プロファイル廃止からの移行
+
+`mise.local.toml` と `~/.zshrc.local` は git 管理外なので、`pull` しただけでは揃いません。環境プロファイル（`private` / `work`）を使っていた Mac では、**`apply` の前に** シェルの参照を外してください。順番を逆にするとログインのたびに `source: no such file or directory` が出ます。
+
+```bash
+cd ~/dotfiles && git pull
+
+# 1. 先に ~/.zshrc.local から廃止した参照を外す
+#    - source "$HOME/.config/zsh/private.zsh" / work.zsh の行を削る
+#      （中身が要るなら、その行の代わりに alias などを直接書く）
+#    - export MISE_ENV=... の行を削る（もう読まれない）
+
+# 2. そのあとで symlink を消させる
+mise dotfiles apply        # ~/.config/zsh/*.zsh が removed と出る
+rmdir ~/.config/zsh        # 空になったディレクトリを片付ける
+
+# 3. この端末だけのパッケージを宣言する（任意）
+cp mise.local.toml.sample mise.local.toml
+mise run apply
+```
+
+`mise.toml` の `[dotfiles]` にある `# ── 退役中 ──` の `absent` 行は、両方の Mac がこの手順を終えてから削ってください。先に削ると mise が symlink に触らなくなり、宛先の無いリンクが残ります（`mise dotfiles diff` にも出ません）。
