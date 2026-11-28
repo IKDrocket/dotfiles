@@ -205,10 +205,6 @@ gh auth setup-git >/dev/null 2>&1 || true
 # 時代の副作用）。absent で既存の symlink を消す。全マシンに行き渡ったらこの 2 行を削る。
 "~/.zshrc.local.sample" = { mode = "absent" }
 "~/.gitconfig.sample" = { mode = "absent" }
-# 環境別の zsh 断片をやめ、この端末だけの設定は ~/.zshrc.local に直接書くことにした。
-# 全マシンに行き渡ったらこの 2 行も削る。
-"~/.config/zsh/private.zsh" = { mode = "absent" }
-"~/.config/zsh/work.zsh" = { mode = "absent" }
 
 [bootstrap.repos]
 # 自作 skill の実体。プライベートリポジトリなので gh の認証が必要（pre-repos を参照）。

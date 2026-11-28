@@ -32,7 +32,6 @@
 # マシンローカル。home/ に置き mise の [dotfiles] で ~ へリンクするが、追跡しない。
 /home/.zshrc.local
 /home/.gitconfig
-/home/.config/zsh/profile
 
 # マシン固有の mise 設定。公開したくない skill の導入タスクなどを書く。
 /mise.local.toml
