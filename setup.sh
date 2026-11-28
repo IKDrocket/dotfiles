@@ -15,9 +15,8 @@ set -e
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$DOTFILES_DIR"
 
-# 環境プロファイル（private / work）は廃止した。この端末だけのパッケージは
-# mise.local.toml に書く。旧習で引数を付けて叩いたときに黙って無視しないよう、
-# インストールを何も始める前に止める。
+# この入口は引数を取らない。渡されたら黙って無視せず、インストールを何も
+# 始める前に止める。この端末だけのパッケージは mise.local.toml に書く。
 if [[ $# -gt 0 ]]; then
   echo "error: この入口は引数を取りません（渡された: $*）" >&2
   echo "  ./setup.sh だけで実行してください。" >&2

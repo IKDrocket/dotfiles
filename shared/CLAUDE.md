@@ -1,5 +1,5 @@
 <!--
-このファイルは ~/.claude/CLAUDE.md の実体（link.sh がリンクする）。
+このファイルは ~/.claude/CLAUDE.md の実体（mise.toml の [dotfiles] がリンクする）。
 
 Claude Code が読むのは CLAUDE.md のみで AGENTS.md は読まないため、
 共通指示の実体である shared/AGENTS.md を import して両ツールで同じ内容を共有する。

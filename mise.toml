@@ -101,8 +101,7 @@ gh auth setup-git >/dev/null 2>&1 || true
 "brew:hadolint" = {}            # Dockerfile linter
 "brew:agent-browser" = {}
 "brew:playwright-cli" = {}
-# "brew:gh-dash" — Homebrew に formula が無く、旧 Brewfile の brew "gh-dash" は
-#   最初から解決できていなかった（未インストールのまま）。gh の拡張として入れる:
+# "brew:gh-dash" — Homebrew に formula が無いため、gh の拡張として入れる:
 #     gh extension install dlvhdr/gh-dash
 "brew:tftui" = {}               # Terraform UI
 "brew:leaf-markdown-viewer" = {}
@@ -130,10 +129,8 @@ gh auth setup-git >/dev/null 2>&1 || true
 "brew-cask:betterdisplay" = {}
 
 [dotfiles]
-# link.sh から移したもの。宛先をキー、リポジトリ内の実体を source に書く。
-#
-# link.sh では3種類（home/ ミラー・1 実体を複数箇所へ配るファンアウト・Library 配下の
-# 特殊パス）を区別していたが、宛先をキーにする書き方ではどれも同じ1行になる。
+# 宛先をキー、リポジトリ内の実体を source に書く。home/ ミラーでも、1 実体を複数箇所へ
+# 配るファンアウトでも、Library 配下の特殊パスでも、書き方は同じ 1 行。
 #
 # source はこのファイルのあるディレクトリ基準で解決される。
 #
@@ -180,12 +177,12 @@ gh auth setup-git >/dev/null 2>&1 || true
 
 # ── 退役中 ──
 # 見本は「リポジトリ内で home/*.sample を home/* にコピーする」ために使うもので、
-# $HOME 側に見本があっても誰も読まない（link.sh が home/ を丸ごとミラーしていた
-# 時代の副作用）。absent で既存の symlink を消す。全マシンに行き渡ったらこの 2 行を削る。
+# $HOME 側に置いても誰も読まない。absent で既存の symlink を消す。
+# 全マシンに行き渡ったらこの 2 行を削る。
 "~/.zshrc.local.sample" = { mode = "absent" }
 "~/.gitconfig.sample" = { mode = "absent" }
 #
-# 環境別の zsh 断片をやめ、この端末だけの設定は ~/.zshrc.local に直接書くことにした。
+# 環境別の zsh 断片は使わない。この端末だけの設定は ~/.zshrc.local に直接書く。
 # この 2 行は「まだ apply していないマシンに symlink を消させる」ためにある。行を
 # 消すと mise は symlink に触らなくなり、宛先の無いリンクが恒久的に residual として
 # 残る（mise dotfiles diff にも出ない）。

@@ -37,7 +37,7 @@ mise run vscode:extensions                  # VS Code 拡張の再インスト�
 
 `setup.sh` は Xcode CLI・Rosetta・Homebrew・mise を入れて `mise bootstrap` を呼ぶだけ（引数は取らない）。あとは `mise.toml` の宣言が効く。パッケージは `[bootstrap.packages]`、配置先は `[dotfiles]`、clone は `[bootstrap.repos]`、手続き的な処理は `[bootstrap.hooks]` と `[tasks.*]`。
 
-設定の大多数は `home/`（`$HOME` のミラー）に置き、リポジトリ上の階層がそのまま配置先になる（`home/.config/nvim` → `~/.config/nvim`）。`[dotfiles]` は宛先をキーにするので、ミラーに載らないもの（1 実体を複数箇所へ配るファンアウト、Library 配下の特殊パス）も同じ 1 行で書ける。link.sh 時代の「例外」という区別は無くなった。
+設定の大多数は `home/`（`$HOME` のミラー）に置き、リポジトリ上の階層がそのまま配置先になる（`home/.config/nvim` → `~/.config/nvim`）。`[dotfiles]` は宛先をキーにするので、ミラーに載らないもの（1 実体を複数箇所へ配るファンアウト、Library 配下の特殊パス）も同じ 1 行で書ける。
 
 ## Key Files
 
