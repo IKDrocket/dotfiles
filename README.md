@@ -20,7 +20,7 @@ cp home/.gitconfig.sample home/.gitconfig
 1. **Xcode CLI ツール** と **Rosetta**（Apple Silicon）
 2. **Homebrew**
 3. **mise**（`mise.toml` の宣言を適用するのが mise 自身なので、ここだけ brew で直接入れます）
-4. `mise bootstrap -E <env>` の呼び出し
+4. `mise bootstrap` の呼び出し
 
 残りは `mise.toml` の宣言が引き受けます。
 
@@ -66,6 +66,29 @@ mise dotfiles apply   # 反映する
 ```
 
 やめる dotfile は行を消すだけでは symlink が残ります。`mode = "absent"` を立てて `apply` してください。
+
+## もう一台の Mac に行き渡らせる
+
+`mise.local.toml` と `~/.zshrc.local` は git 管理外なので、`pull` しただけでは揃いません。環境プロファイル（`private` / `work`）を使っていた Mac では、**`apply` の前に** シェルの参照を外してください。順番を逆にするとログインのたびに `source: no such file or directory` が出ます。
+
+```bash
+cd ~/dotfiles && git pull
+
+# 1. 先に ~/.zshrc.local から廃止した参照を外す
+#    - source "$HOME/.config/zsh/private.zsh" / work.zsh の行を削る
+#      （中身が要るなら、その行の代わりに alias などを直接書く）
+#    - export MISE_ENV=... の行を削る（もう読まれない）
+
+# 2. そのあとで symlink を消させる
+mise dotfiles apply        # ~/.config/zsh/*.zsh が removed と出る
+rmdir ~/.config/zsh        # 空になったディレクトリを片付ける
+
+# 3. この端末だけのパッケージを宣言する（任意）
+cp mise.local.toml.sample mise.local.toml
+mise run apply
+```
+
+`mise.toml` の `[dotfiles]` にある `# ── 退役中 ──` の `absent` 行は、両方の Mac がこの手順を終えてから削ってください。先に削ると mise が symlink に触らなくなり、宛先の無いリンクが残ります（`mise dotfiles diff` にも出ません）。
 
 ## 管理ファイル一覧
 
@@ -119,7 +142,7 @@ skill の実体はこのリポジトリにありません。プライベート�
 - `~/.npmrc` — npm 認証トークン
 - `~/.ssh/` — SSH 秘密鍵
 - `~/.aws/credentials` — AWS 認証情報
-- `home/.zshrc.local` — マシンごとのシェル差分。読む zsh 断片とアカウント ID を書く。`~/.zshrc.local` へリンクする。見本は `home/.zshrc.local.sample`
+- `home/.zshrc.local` — この端末だけのシェル設定とアカウント ID を書く。`~/.zshrc.local` へリンクする。見本は `home/.zshrc.local.sample`
 - `home/.gitconfig` — マシンごとの Git ユーザー。`~/.gitconfig` へリンクする。見本は `home/.gitconfig.sample`
 
 ## シンボリックリンクの確認
