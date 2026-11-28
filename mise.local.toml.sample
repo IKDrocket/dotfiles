@@ -1,0 +1,44 @@
+# この端末だけの mise 設定の見本。実ファイルは mise.local.toml（git 管理外）。
+#
+#   cp mise.local.toml.sample mise.local.toml
+#
+# mise.local.toml は mise.toml と同じディレクトリにあれば常に読まれる。-E や
+# MISE_ENV は要らない。環境プロファイル（private / work）は廃止した。
+#
+# 共通で使うものは mise.toml に、この端末でしか使わないものはここに書く。
+# マージは足し算だけで、ここから mise.toml の宣言を取り消すことはできない。
+# 共通から外したいものは mise.toml の側を消す。
+#
+# このファイルは git 管理外なので、端末を買い替えるときは中身を持っていく。
+
+# ──────────────────────────────────────────
+# この端末だけのパッケージ
+# ──────────────────────────────────────────
+# カスタム tap。値は URL 文字列でなければならない（テーブルを渡すとパースエラー）。
+# tap が要るのは、その tap の式を下で入れるときだけ。
+# [bootstrap.brew.taps]
+# "example/tap" = "https://github.com/example/homebrew-tap"
+
+# formula は brew:、GUI アプリは brew-cask:。tap の式はフルパスで書く。
+# [bootstrap.packages]
+# "brew:some-cli" = {}
+# "brew:example/tap/some-tool" = {}
+# "brew-cask:some-app" = {}
+
+# ──────────────────────────────────────────
+# 公開したくない skill
+# ──────────────────────────────────────────
+# 下をコメントインして dir を実在するローカルリポジトリに変える。
+# skills:update がこのタスクの有無を見て呼ぶ。push しないリポジトリでよいが、
+# git init しておくと履歴とロールバックが効く。
+#
+# [tasks."skills:update:local"]
+# description = "公開しない skill を staging に入れる（skills:update から呼ばれる）"
+# run = '''
+# set -euo pipefail
+# dir="${SKILLS_DIR:?skills:update から呼んでください（mise run skills:update）}"
+# gh skill install "$HOME/skills-local" --from-local --all --dir "$dir" --force
+#
+# # 非公開の org リポジトリから入れる場合はこちら（gh のログインアカウントに読み取り権が必要）
+# # gh skill install my-org/agent-skills some-skill --dir "$dir" --force
+# '''

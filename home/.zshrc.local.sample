@@ -1,16 +1,17 @@
-# マシンごとの差分。実ファイルは home/.zshrc.local。setup.sh の前にこの見本をコピーする。git 管理しない。
-# シェル環境は private.zsh か work.zsh のどちらか一方を読む。両方で使うものは .zshrc に書く。
-# パッケージの選択は ./setup.sh private または ./setup.sh work。
+# この Mac だけの差分の見本。実ファイルは home/.zshrc.local。git 管理しない。
+#
+#   cp home/.zshrc.local.sample home/.zshrc.local
+#
+# setup.sh はこのコピーが無いとエラーで止まる。~/.zshrc が最後にここを source する。
+# 両方の端末で使うものは home/.zshrc に書く。この端末だけのものをここに書く。
+#
+# パッケージも同じ考え方で、共通は mise.toml、この端末だけは mise.local.toml
+# （見本は mise.local.toml.sample）。環境プロファイルは廃止したので、
+# ./setup.sh に引数は要らない。
 
-# source "$HOME/.config/zsh/private.zsh"
-# source "$HOME/.config/zsh/work.zsh"
+# この端末だけの alias
+# alias e='some-cli'
 
-# mise にどちらの環境か伝える。書いておくと mise run apply や mise bootstrap で
-# -E private / -E work を省ける。上の source と同じ側を選ぶ。
-# 外し忘れても、環境別 config を読まずに bootstrap すると pre-packages フックが
-# 止めるので、気づかないまま環境固有パッケージが抜けることはない。
-# export MISE_ENV=private
-# export MISE_ENV=work
-
+# AWS の切り替えなど、アカウント固有のもの（リポジトリには載らない）
 # alias awsstg='export ENV=stg && export AWS_ACCOUNT_ID=000000000000 && export AWS_PROFILE=example-stg'
 # alias awsprd='export ENV=prd && export AWS_ACCOUNT_ID=000000000000 && export AWS_PROFILE=example-prd'

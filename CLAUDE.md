@@ -12,10 +12,10 @@ Think in English, interact with the user in Japanese.
 ```bash
 # 新規 Mac セットアップ（全工程）
 # 先に見本をコピーする。無いと setup.sh はエラーで止まる。
-# 引数は private か work。zsh の選択は .zshrc.local の source。
+# この端末だけの設定は .zshrc.local と mise.local.toml に書く（どちらも git 管理外）。
 cp home/.zshrc.local.sample home/.zshrc.local
 cp home/.gitconfig.sample home/.gitconfig
-./setup.sh private
+./setup.sh
 
 # シンボリックリンクのみ再作成（dotfiles メンテナンス時）
 mise dotfiles diff    # dry-run（何が変わるか表示するだけ）
@@ -25,7 +25,7 @@ mise dotfiles apply   # 実際に反映する
 mise run apply
 
 # 一部だけ再実行
-mise bootstrap --only packages -E private   # パッケージの再インストール
+mise bootstrap --only packages              # パッケージの再インストール
 mise run mcp:setup                          # MCP の再登録
 mise run skills:update                      # skill の再取得
 mise run vscode:extensions                  # VS Code 拡張の再インストール
@@ -42,7 +42,7 @@ mise run vscode:extensions                  # VS Code 拡張の再インスト�
 ## Key Files
 
 - **`home/`** — `$HOME` のミラー。配下のファイルは同じ相対パスで `~` にリンクされる。
-- **`mise.toml`** — 共通の宣言。パッケージは `[bootstrap.packages]`（`brew:X` と `brew-cask:X`）。環境差分は `mise.private.toml` か `mise.work.toml` で、どちらを読むかは `./setup.sh private` または `./setup.sh work`（`mise bootstrap -E <env>` に渡る）。環境別 config を読まずに走ると `pre-packages` フックが止める。zsh の選択は `~/.zshrc.local` が `private.zsh` か `work.zsh` を source する。
+- **`mise.toml`** — 共通の宣言。パッケージは `[bootstrap.packages]`（`brew:X` と `brew-cask:X`）。この端末だけのパッケージは `mise.local.toml`（git 管理外。見本は `mise.local.toml.sample`）に書く。同じディレクトリにあれば常に読まれるので `-E` や `MISE_ENV` は不要。マージは足し算だけなので、共通から外したいものは `mise.toml` の側を消す。この端末だけのシェル設定は `~/.zshrc.local` に直接書く。
 - **`shared/`** — Claude Code / Codex 共有の常時読み込み指示。`AGENTS.md`（共通グローバル指示）と `CLAUDE.md`。両ツールのグローバルパスに同じ実体をリンクする。Claude Code は `AGENTS.md` を読まないため、`CLAUDE.md`（`@~/.claude/AGENTS.md` を import するだけの薄いファイル）を経由させる。
 - **skill** — 実体は別のプライベートリポジトリ `IKDrocket/skills`（`~/skills` へ clone）。`mise run skills:update` が作業用ディレクトリに自作と外部をすべて入れてから `~/.agent-skills` と丸ごと入れ替え、`~/.claude/skills` と `~/.agents/skills` はそこへの symlink。`~/.claude/skills` の symlink を貼り直すときだけ Claude Code を終了する（セッション実行中の変更は巻き戻される）。
 
