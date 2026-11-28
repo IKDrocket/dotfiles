@@ -164,14 +164,12 @@ gh auth setup-git >/dev/null 2>&1 || true
 # ── シェル ──
 "~/.zshrc" = { source = "home/.zshrc", mode = "symlink" }
 "~/.zshrc.local" = { source = "home/.zshrc.local", mode = "symlink" }
-"~/.zshrc.local.sample" = { source = "home/.zshrc.local.sample", mode = "symlink" }
 "~/.config/zsh/private.zsh" = { source = "home/.config/zsh/private.zsh", mode = "symlink" }
 "~/.config/zsh/work.zsh" = { source = "home/.config/zsh/work.zsh", mode = "symlink" }
 "~/.config/starship.toml" = { source = "home/.config/starship.toml", mode = "symlink" }
 
 # ── Git ──
 "~/.gitconfig" = { source = "home/.gitconfig", mode = "symlink" }
-"~/.gitconfig.sample" = { source = "home/.gitconfig.sample", mode = "symlink" }
 "~/.config/gh-dash/config.yml" = { source = "home/.config/gh-dash/config.yml", mode = "symlink" }
 
 # ── エディタ・ターミナル ──
@@ -202,6 +200,13 @@ gh auth setup-git >/dev/null 2>&1 || true
 "~/Library/Application Support/Code/User/settings.json" = { source = "vscode/settings.json", mode = "symlink" }
 "~/Library/Application Support/Code/User/keybindings.json" = { source = "vscode/keybindings.json", mode = "symlink" }
 "~/Library/Application Support/com.mitchellh.ghostty/config" = { source = "ghostty/config", mode = "symlink" }
+
+# ── 退役中 ──
+# 見本は「リポジトリ内で home/*.sample を home/* にコピーする」ために使うもので、
+# $HOME 側に見本があっても誰も読まない（link.sh が home/ を丸ごとミラーしていた
+# 時代の副作用）。absent で既存の symlink を消す。全マシンに行き渡ったらこの 2 行を削る。
+"~/.zshrc.local.sample" = { mode = "absent" }
+"~/.gitconfig.sample" = { mode = "absent" }
 
 [bootstrap.repos]
 # 自作 skill の実体。プライベートリポジトリなので gh の認証が必要（pre-repos を参照）。
