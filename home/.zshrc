@@ -88,7 +88,7 @@ alias tui='tftui'
 # ──────────────────────────────────────────
 # 環境ごとの差分
 # ──────────────────────────────────────────
-# どの zsh 断片を読むか、秘密は ~/.zshrc.local に書く。見本は ~/.zshrc.local.sample。
+# どの zsh 断片を読むか、秘密は ~/.zshrc.local に書く。見本は home/.zshrc.local.sample。
 if [[ ! -f "$HOME/.zshrc.local" ]]; then
   echo "error: $HOME/.zshrc.local がありません。home/.zshrc.local.sample を home/.zshrc.local にコピーしてください。" >&2
   return 1
