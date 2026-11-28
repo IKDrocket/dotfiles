@@ -134,6 +134,7 @@ gh auth setup-git >/dev/null 2>&1 || true
 "brew-cask:monitorcontrol" = {}
 "brew-cask:raycast" = {}
 "brew-cask:betterdisplay" = {}
+"brew-cask:yubico-authenticator" = {}
 
 [dotfiles]
 # 宛先をキー、リポジトリ内の実体を source に書く。home/ ミラーでも、1 実体を複数箇所へ
