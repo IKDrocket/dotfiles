@@ -108,8 +108,8 @@ gh auth setup-git >/dev/null 2>&1 || true
 "brew:hadolint" = {}       # Dockerfile linter
 "brew:agent-browser" = {}
 "brew:playwright-cli" = {}
-# "brew:gh-dash" — Homebrew に formula が無いため、gh の拡張として入れる:
-#     gh extension install dlvhdr/gh-dash
+# "brew:gh-dash" — Homebrew に formula が無いため、gh の拡張として入れる。
+# 宣言は [tasks."gh:extensions"] の extensions 配列にある。
 "brew:tftui" = {}          # Terraform UI
 "brew:leaf-markdown-viewer" = {}
 
@@ -261,6 +261,47 @@ rm -rf "$old"
 echo "==> 完了: $(find "$dest" -maxdepth 2 -name SKILL.md | wc -l | tr -d ' ') 件"
 '''
 
+[tasks."gh:extensions"]
+description = "gh の拡張をインストールする（Homebrew に formula が無いものはこちら）"
+run = '''
+set -euo pipefail
+
+if ! command -v gh >/dev/null 2>&1; then
+  echo "==> gh が無いので飛ばします。入れてから: mise run gh:extensions" >&2
+  exit 0
+fi
+
+# gh extension install は未認証だと失敗する。bootstrap のステップ9まで来ていれば
+# pre-repos で認証は通っているが、このタスクを単体で叩いたときのために見る。
+if ! gh auth status >/dev/null 2>&1; then
+  echo "==> gh にログインしていないので飛ばします。gh auth login してから: mise run gh:extensions" >&2
+  exit 0
+fi
+
+# 1 行 = "OWNER/REPO"。追加するときはここに 1 行足す。
+# やめるときは行を消す。gh extension remove は呼ばないので、
+# 既に入っている端末からは手で消す（gh extension remove <name>）。
+extensions=(
+  dlvhdr/gh-dash
+)
+
+# gh extension install は既に入っていると失敗するので、先に一覧を取って避ける。
+# upgrade まで面倒を見ると壊れたときに原因が分かりにくいので、ここでは入れるだけ。
+# 上げるのは gh extension upgrade --all。
+installed="$(gh extension list 2>/dev/null || true)"
+
+# ${arr[@]+...} で囲むのは、extensions を空にしたときに set -u で
+# unbound variable にならないようにするため（bash 3.2 の挙動）。
+for repo in ${extensions[@]+"${extensions[@]}"}; do
+  if printf '%s\n' "$installed" | grep -qF -- "$repo"; then
+    echo "==> $repo は既に入っています"
+    continue
+  fi
+  echo "==> gh 拡張をインストールします: $repo"
+  gh extension install "$repo"
+done
+'''
+
 [tasks."vscode:extensions"]
 description = "vscode/extensions.txt の拡張機能を一括インストールする"
 run = '''
@@ -306,6 +347,7 @@ set -uo pipefail
 ok=0
 
 mise run skills:update || { echo "!!! skill の導入に失敗しました。直して: mise run apply" >&2; ok=1; }
+mise run gh:extensions || { echo "!!! gh 拡張の導入に失敗しました。直して: mise run apply" >&2; ok=1; }
 mise run vscode:extensions || { echo "!!! VS Code 拡張の導入に失敗しました。直して: mise run apply" >&2; ok=1; }
 mise run mcp:setup || { echo "!!! MCP の登録に失敗しました。直して: mise run apply" >&2; ok=1; }
 

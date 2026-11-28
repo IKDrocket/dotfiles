@@ -50,6 +50,7 @@ mise run apply        # 全部まとめて再適用（中身は mise bootstrap -
 mise bootstrap --only packages      # パッケージだけ
 mise bootstrap --only dotfiles      # シンボリックリンクだけ
 mise run skills:update              # skill だけ（~/.agent-skills を作り直す）
+mise run gh:extensions              # gh 拡張だけ
 mise run vscode:extensions          # VS Code 拡張だけ
 mise run mcp:setup                  # MCP の登録だけ
 ```
