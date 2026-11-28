@@ -9,8 +9,6 @@
 !/README.md
 !/setup.sh
 !/mise.toml
-!/mise.private.toml
-!/mise.work.toml
 
 # --- 追跡するディレクトリ ---
 # home/ は $HOME のミラー（配下は自動追跡）。それ以外は例外アセット・repo ツール。
