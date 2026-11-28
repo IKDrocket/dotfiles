@@ -18,7 +18,7 @@ targets=("$@")
 
 if [ "${#targets[@]}" -eq 0 ]; then
   # mise が「差分あり」と判定した宛先だけを見る。
-  # 出力例: dotfile differs: /Users/me/.zshrc
+  # 出力例: dotfile differs: ~/.zshrc
   while IFS= read -r line; do
     targets+=("$line")
   done < <(mise dotfiles diff 2>/dev/null | sed -n 's/^dotfile differs: //p')
@@ -27,6 +27,11 @@ fi
 [ "${#targets[@]}" -eq 0 ] && exit 0
 
 for path in "${targets[@]}"; do
+  # mise dotfiles diff は宛先を mise.toml のキーのまま出すので ~/... の形で来る。
+  # 変数に入ったチルダは bash が展開しないため、ここで $HOME に直す。
+  # 絶対パスで渡された宛先は先頭が ~/ でないのでそのまま通る。
+  path="${path/#\~\//$HOME/}"
+
   # symlink は mise が貼り替えるので退避しない（壊れたリンクも同じ）
   [ -L "$path" ] && continue
   [ -e "$path" ] || continue

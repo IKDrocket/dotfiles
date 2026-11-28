@@ -38,8 +38,18 @@ bash "$SCRIPT" "$tmp/real.conf" "$tmp/link.conf" "$tmp/taken.conf" "$missing" >/
 
 [ ! -e "$missing.bak" ] || fail "存在しない宛先に .bak を作った"
 
+# 宛先が ~/... 形式 → $HOME に展開して退避する。
+# mise dotfiles diff は mise.toml のキーをそのまま出すので、引数なしで呼ばれたときは
+# この形で渡ってくる。変数に入ったチルダは bash が展開しない。
+printf 'tilde\n' > "$tmp/tilde.conf"
+# shellcheck disable=SC2088  # 展開されないチルダを渡すのがこのケースの趣旨
+HOME="$tmp" bash "$SCRIPT" '~/tilde.conf' >/dev/null || fail "チルダ形式で非ゼロ終了"
+[ ! -e "$tmp/tilde.conf" ] || fail "チルダ形式の宛先が退避されていない"
+[ -f "$tmp/tilde.conf.bak" ] || fail "チルダ形式で .bak が作られていない"
+[ "$(cat "$tmp/tilde.conf.bak")" = "tilde" ] || fail "チルダ形式の .bak の中身が違う"
+
 # 何も退避するものが無ければ終了コード 0 で静かに終わる
 out="$(bash "$SCRIPT" "$missing" 2>&1)" || fail "退避対象なしで非ゼロ終了"
 [ -z "$out" ] || fail "退避対象なしで出力した: $out"
 
-echo "PASS: 退避 4 ケース（実ファイル / symlink / .bak 衝突 / 不在）"
+echo "PASS: 退避 5 ケース（実ファイル / symlink / .bak 衝突 / 不在 / チルダ形式）"
