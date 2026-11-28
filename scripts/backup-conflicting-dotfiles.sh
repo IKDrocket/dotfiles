@@ -5,7 +5,7 @@
 #   refusing to overwrite existing files (use --force)
 # で止まり、--force は退避せず上書きする。新しい Mac では ~/.zshrc や
 # VS Code の settings.json が実ファイルで先に存在するのが普通なので、
-# これを退避してから apply する。移行前に link.sh が持っていた .bak 退避の引き継ぎ。
+# これを退避してから apply する。
 #
 # mise.toml の [bootstrap.hooks] pre-dotfiles から呼ばれる。
 #
