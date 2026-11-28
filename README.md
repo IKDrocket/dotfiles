@@ -38,6 +38,8 @@ cp mise.local.toml.sample mise.local.toml   # 任意。この端末だけのパ�
 
 ## 2 回目以降
 
+環境プロファイル（`private` / `work`）を使っていた Mac で初めて `pull` したときは、`apply` の前に末尾の「環境プロファイル廃止からの移行」を読んでください。順番を逆にするとログインのたびにエラーが出ます。
+
 ```bash
 mise run apply        # 全部まとめて再適用（中身は mise bootstrap --skip-dirty）
 ```
@@ -116,7 +118,9 @@ dotfiles/
 
 skill の実体はこのリポジトリにありません。別のプライベートリポジトリにあり、`mise run skills:update` が `~/.agent-skills` を作り直して `~/.claude/skills` と `~/.agents/skills` がそこを指します。
 
-どのリポジトリを使うかは `mise.toml` の `[vars] skills_repo` の 1 行だけで決まります。`[bootstrap.repos]` の clone 先 URL と `pre-repos` の可視性チェックがそこを参照するので、fork したときに直すのはここです。自作 skill を使わないなら、その行と `[bootstrap.repos]` の行、`pre-repos` のチェックを消せば外部の公開 skill だけが入ります。
+どのリポジトリを使うかは `mise.toml` の `[vars] skills_repo` の 1 行だけで決まります。`[bootstrap.repos]` の clone 先 URL と `pre-repos` の可視性チェックがそこを参照するので、自分のリポジトリに差し替えるならここ 1 か所です。
+
+自作 skill をまったく使わないなら消すところは 4 か所あります。`[vars] skills_repo`、`[bootstrap.repos]` の行、`pre-repos` フック全体、`skills:update` の `gh skill install "$HOME/skills"` の行です。`pre-repos` は `[bootstrap.repos]` が空でも走り、前半の gh 認証ゲートが非対話実行を止めるので、可視性チェックだけでなくフックごと消します。入れたい公開 skill は `skills:update` の `external` 配列に書きます。
 
 ## 除外ファイル（機密情報）
 
