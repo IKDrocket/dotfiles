@@ -29,7 +29,7 @@ cp mise.local.toml.sample mise.local.toml   # 任意。この端末だけのパ�
 | フェーズ | 宣言 | 内容 |
 | --- | --- | --- |
 | packages | `[bootstrap.packages]` | brew と cask。共通の `mise.toml` に、この端末だけの `mise.local.toml` が足される |
-| repos | `[bootstrap.repos]` | `IKDrocket/skills` を `~/skills` へ clone |
+| repos | `[bootstrap.repos]` | 自作 skill のリポジトリを `~/skills` へ clone |
 | dotfiles | `[dotfiles]` | シンボリックリンク |
 | tools | `~/.config/mise/config.toml` の `[tools]` | 言語・CLI のバージョン |
 | task | `[tasks.bootstrap]` | skill の取得・VS Code 拡張・MCP 登録 |
@@ -135,7 +135,9 @@ dotfiles/
     └── extensions.txt
 ```
 
-skill の実体はこのリポジトリにありません。プライベートリポジトリ `IKDrocket/skills` にあり、`mise run skills:update` が `~/.agent-skills` を作り直して `~/.claude/skills` と `~/.agents/skills` がそこを指します。
+skill の実体はこのリポジトリにありません。別のプライベートリポジトリにあり、`mise run skills:update` が `~/.agent-skills` を作り直して `~/.claude/skills` と `~/.agents/skills` がそこを指します。
+
+どのリポジトリを使うかは `mise.toml` の `[vars] skills_repo` の 1 行だけで決まります。`[bootstrap.repos]` の clone 先 URL と `pre-repos` の可視性チェックがそこを参照するので、fork したときに直すのはここです。自作 skill を使わないなら、その行と `[bootstrap.repos]` の行、`pre-repos` のチェックを消せば外部の公開 skill だけが入ります。
 
 ## 除外ファイル（機密情報）
 
