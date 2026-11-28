@@ -69,6 +69,8 @@ mise dotfiles apply   # 反映する
 
 やめる dotfile は行を消すだけでは symlink が残ります。`mode = "absent"` を立てて `apply` してください。
 
+`~/.claude/` 配下は Claude Code が管理しているため、動作中に貼った symlink が消されます（`~/.claude/CLAUDE.md` と `~/.claude/skills` で起きます）。`apply` しても `mise dotfiles diff` に残り続けるときは、Claude Code を終了してから `apply` してください。
+
 ## 管理ファイル一覧
 
 配置先の一覧は `mise.toml` の `[dotfiles]` がそのまま一覧です。宛先をキー、リポジトリ内の実体を `source` に書いてあります。表を二重に持つと必ずずれるので、ここには書きません。
