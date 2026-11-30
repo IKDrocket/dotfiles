@@ -319,6 +319,59 @@ echo "==> VS Code 拡張機能をインストールします"
 xargs -L 1 code --install-extension < vscode/extensions.txt
 '''
 
+[tasks."vscode:diff"]
+description = "実機の VS Code 拡張と vscode/extensions.txt の差分を表示する（何も変えない）"
+run = '''
+set -euo pipefail
+
+if ! command -v code >/dev/null 2>&1; then
+  echo "==> VS Code CLI (code) が無いので飛ばします" >&2
+  exit 0
+fi
+
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/vscode-diff.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+code --list-extensions | tr '[:upper:]' '[:lower:]' | sort > "$tmp/installed"
+tr '[:upper:]' '[:lower:]' < vscode/extensions.txt | sort > "$tmp/declared"
+
+# + は実機にだけある（export で宣言に入る）。- は宣言にだけある（次の apply で入り直す）。
+{
+  comm -13 "$tmp/declared" "$tmp/installed" | sed 's/^/+ /'
+  comm -23 "$tmp/declared" "$tmp/installed" | sed 's/^/- /'
+} > "$tmp/diff"
+
+if [ -s "$tmp/diff" ]; then
+  cat "$tmp/diff"
+  echo "==> 実機を正にするなら: mise run vscode:export" >&2
+else
+  echo "==> 差分なし"
+fi
+'''
+
+[tasks."vscode:export"]
+description = "実機の VS Code 拡張で vscode/extensions.txt を上書きする（コミットはしない）"
+run = '''
+set -euo pipefail
+
+if ! command -v code >/dev/null 2>&1; then
+  echo "==> VS Code CLI (code) が無いので書き出せません" >&2
+  exit 1
+fi
+
+# 実機を正とする。拡張を足したり消したりしたらこれを走らせ、git diff で確かめてからコミットする。
+# 仕事 Mac で走らせると仕事用の拡張も入るので、共通に載せたくないものは diff の段階で戻す。
+# 一時ファイルに書いてから中身を移し、code が途中で失敗しても宣言を空にしない。
+tmp=$(mktemp "${TMPDIR:-/tmp}/vscode-export.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+code --list-extensions | tr '[:upper:]' '[:lower:]' | sort > "$tmp"
+if [ ! -s "$tmp" ]; then
+  echo "!!! code --list-extensions が空を返したので書き出しを止めます" >&2
+  exit 1
+fi
+cat "$tmp" > vscode/extensions.txt
+echo "==> $(wc -l < vscode/extensions.txt | tr -d ' ') 件を書き出しました。確認は git diff vscode/extensions.txt"
+'''
+
 [tasks."mcp:setup"]
 description = "Claude Code の MCP サーバーを user スコープで登録する"
 run = '''

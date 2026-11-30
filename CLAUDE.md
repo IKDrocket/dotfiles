@@ -30,6 +30,8 @@ mise run mcp:setup                          # MCP の再登録
 mise run skills:update                      # skill の再取得
 mise run gh:extensions                      # gh 拡張の再インストール
 mise run vscode:extensions                  # VS Code 拡張の再インストール
+mise run vscode:diff                        # 実機の VS Code 拡張と宣言の差分（何も変えない）
+mise run vscode:export                      # 実機の拡張で vscode/extensions.txt を上書き（コミットは手で）
 ```
 
 `mise dotfiles diff` が dry-run。`mise dotfiles apply` で反映する。宛先に実ファイルがあると `apply` は上書きを拒否して止まるため、`pre-dotfiles` フックの `scripts/backup-conflicting-dotfiles.sh` が先に `.bak` へ退避する。
