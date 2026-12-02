@@ -251,6 +251,19 @@ if mise tasks info skills:update:local >/dev/null 2>&1; then
   SKILLS_DIR="$staging" mise run skills:update:local
 fi
 
+# skill 以外で dest に同居しているものを staging へ写してから入れ替える。
+# synced/ は Claude デスクトップアプリが ~/.claude/skills（= dest への symlink）
+# 越しに書き込む公式 skill の置き場で、このタスクの管理外。丸ごと入れ替えると
+# 消えてしまう。mv ではなく cp にするのは、入れ替えに失敗して old を戻す
+# 経路でも dest 側の実体が欠けないようにするため。
+preserve=(synced)
+for name in "${preserve[@]}"; do
+  if [ -e "$dest/$name" ] && [ ! -e "$staging/$name" ]; then
+    echo "==> 引き継ぎ: $name"
+    cp -Rp "$dest/$name" "$staging/$name"
+  fi
+done
+
 # ここまで全部成功してから入れ替える。途中で失敗すれば dest は手付かずで残る。
 old="$dest.old.$$"
 if [ -e "$dest" ] || [ -L "$dest" ]; then
