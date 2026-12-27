@@ -14,6 +14,10 @@ min_version = "2026.11.11"
 # 自作 skill の実体があるリポジトリ。fork したときに直すのはここ 1 か所。
 # [bootstrap.repos] の clone 先 URL と、pre-repos の可視性チェックが参照する。
 skills_repo = "IKDrocket/skills"
+# Orca ボット（SOUL.md・MEMORY.md など）の置き場。~/.orca/bots へ clone する。
+# skill と違って必須ではないので、[bootstrap.repos] ではなく orca:bots タスクで
+# 取る（見えない・認証が無いときは失敗させず飛ばすため）。
+orca_bots_repo = "IKDrocket/orca-bots"
 
 [bootstrap.hooks]
 # mise dotfiles apply は宛先に実体があると止まる（--force は退避せず上書きする）。
@@ -316,6 +320,56 @@ for repo in ${extensions[@]+"${extensions[@]}"}; do
 done
 '''
 
+[tasks."orca:bots"]
+description = "Orca ボットの中身（プライベートリポジトリ）を ~/.orca/bots へ clone する。あれば触らない"
+run = '''
+set -euo pipefail
+
+# ORCA_BOTS_DEST で差し替えられるのは、挙動を本物の ~/.orca/bots に触れず検証するため。
+# 通常の利用では設定しない。
+dest="${ORCA_BOTS_DEST:-$HOME/.orca/bots}"
+repo="{{ vars.orca_bots_repo }}"
+
+# 既にあるものは何も変えない。pull もしない（ボットが書き込み中かもしれない）。
+if [ -e "$dest" ] || [ -L "$dest" ]; then
+  # 親ディレクトリが git だと rev-parse は dest 自身が git でなくても成功する。
+  # dest 自身に .git があるときだけ「管理済み」とみなす。
+  if [ -e "$dest/.git" ]; then
+    echo "==> $dest は git 管理済みなので触りません"
+    exit 0
+  fi
+  # 空のディレクトリだけは clone 先にできる。それ以外は上書きしない。
+  if [ -d "$dest" ] && [ ! -L "$dest" ] && [ -z "$(ls -A "$dest")" ]; then
+    :
+  else
+    echo "==> $dest が既にあり git ではないので飛ばします（上書きしません）" >&2
+    exit 0
+  fi
+fi
+
+# プライベートなので、サインインしていない・権限が無いときは失敗させず飛ばす。
+if ! command -v gh >/dev/null 2>&1; then
+  echo "==> gh が無いので Orca ボットは飛ばします。入れてから: mise run orca:bots" >&2
+  exit 0
+fi
+if ! gh auth status >/dev/null 2>&1; then
+  echo "==> gh にログインしていないので Orca ボットは飛ばします。gh auth login してから: mise run orca:bots" >&2
+  exit 0
+fi
+if ! gh repo view "$repo" --json name >/dev/null 2>&1; then
+  echo "==> いまの gh アカウントから $repo が見えないので Orca ボットは飛ばします" >&2
+  exit 0
+fi
+
+mkdir -p "$(dirname "$dest")"
+echo "==> Orca ボットを clone します: $repo -> $dest"
+if ! gh repo clone "$repo" "$dest"; then
+  echo "==> clone に失敗したので飛ばします。直したら: mise run orca:bots" >&2
+  exit 0
+fi
+echo "==> 復元手順は $dest/SETUP.md"
+'''
+
 [tasks."vscode:extensions"]
 description = "vscode/extensions.txt の拡張機能を一括インストールする"
 run = '''
@@ -415,6 +469,7 @@ ok=0
 
 mise run skills:update || { echo "!!! skill の導入に失敗しました。直して: mise run apply" >&2; ok=1; }
 mise run gh:extensions || { echo "!!! gh 拡張の導入に失敗しました。直して: mise run apply" >&2; ok=1; }
+mise run orca:bots || { echo "!!! Orca ボットの取得に失敗しました。直して: mise run apply" >&2; ok=1; }
 mise run vscode:extensions || { echo "!!! VS Code 拡張の導入に失敗しました。直して: mise run apply" >&2; ok=1; }
 mise run mcp:setup || { echo "!!! MCP の登録に失敗しました。直して: mise run apply" >&2; ok=1; }
 

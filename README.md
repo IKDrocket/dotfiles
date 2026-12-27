@@ -119,6 +119,8 @@ dotfiles/
 
 skill の実体はこのリポジトリにありません。別のプライベートリポジトリにあり、`mise run skills:update` が `~/.agent-skills` を作り直して `~/.claude/skills` と `~/.agents/skills` がそこを指します。
 
+Orca ボットの中身（`~/.orca/bots`）も別のプライベートリポジトリにあり、`mise run orca:bots` が clone します（`[vars] orca_bots_repo`）。既に `~/.orca/bots` があれば触らず、gh 未ログインや権限なしのときは飛ばします。
+
 どのリポジトリを使うかは `mise.toml` の `[vars] skills_repo` の 1 行だけで決まります。`[bootstrap.repos]` の clone 先 URL と `pre-repos` の可視性チェックがそこを参照するので、自分のリポジトリに差し替えるならここ 1 か所です。
 
 自作 skill をまったく使わないなら消すところは 4 か所あります。`[vars] skills_repo`、`[bootstrap.repos]` の行、`pre-repos` フック全体、`skills:update` の `gh skill install "$HOME/skills"` の行です。`pre-repos` は `[bootstrap.repos]` が空でも走り、前半の gh 認証ゲートが非対話実行を止めるので、可視性チェックだけでなくフックごと消します。入れたい公開 skill は `skills:update` の `external` 配列に書きます。

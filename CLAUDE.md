@@ -27,6 +27,7 @@ mise run apply
 # 一部だけ再実行
 mise bootstrap --only packages              # パッケージの再インストール
 mise run mcp:setup                          # MCP の再登録
+mise run orca:bots                          # Orca ボットを ~/.orca/bots へ clone（あれば触らない）
 mise run skills:update                      # skill の再取得
 mise run gh:extensions                      # gh 拡張の再インストール
 mise run vscode:extensions                  # VS Code 拡張の再インストール
