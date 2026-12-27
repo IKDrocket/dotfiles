@@ -56,12 +56,12 @@ fi
 # ──────────────────────────────────────────
 export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
 export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
-export TENV_AUTO_INSTALL=true
-
 eval "$(mise activate zsh)"
 eval "$(starship init zsh)"
 
-eval "$(direnv hook zsh)"
+# tenv と direnv は入っていない端末もあるので、あるときだけ設定する。
+command -v tenv >/dev/null && export TENV_AUTO_INSTALL=true
+command -v direnv >/dev/null && eval "$(direnv hook zsh)"
 
 # ──────────────────────────────────────────
 # エイリアス
