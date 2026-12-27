@@ -175,6 +175,9 @@ gh auth setup-git >/dev/null 2>&1 || true
 # home/.claude/settings.template.json を claude:settings タスクが 1 回だけコピーする。
 # mode = "absent" で消す方法は使わない: 実ファイルでも消してしまい、中身を失う。
 "~/.claude/statusline.sh" = { source = "home/.claude/statusline.sh", mode = "symlink" }
+# subagent の定義（scout / implementer / reviewer）。ディレクトリごと symlink するので、
+# 定義を足してもここは触らない。職場・案件固有の定義はここに置かない。
+"~/.claude/agents" = { source = "home/.claude/agents", mode = "symlink" }
 "~/.claude/CLAUDE.md" = { source = "agents/CLAUDE.md", mode = "symlink" }
 "~/.claude/AGENTS.md" = { source = "agents/AGENTS.md", mode = "symlink" }
 "~/.codex/AGENTS.md" = { source = "agents/AGENTS.md", mode = "symlink" }
