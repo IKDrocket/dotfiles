@@ -107,7 +107,6 @@
   "editor.suggest.showMethods": true,
   "editor.suggest.preview": true,
   "editor.snippetSuggestions": "top",
-  "remote.SSH.configFile": "/Users/ikdrocket/.ssh/config",
   "[go]": {
     "editor.defaultFormatter": "golang.go",
   },
