@@ -53,6 +53,7 @@ mise run skills:update              # skill だけ（~/.agent-skills を作り�
 mise run gh:extensions              # gh 拡張だけ
 mise run vscode:extensions          # VS Code 拡張だけ
 mise run mcp:setup                  # MCP の登録だけ
+mise run claude:settings            # ~/.claude/settings.json が無ければひな形をコピー（あれば触らない）
 ```
 
 この端末だけのパッケージは `mise.local.toml` が足します。`mise.toml` と同じディレクトリにあれば常に読まれるので、`-E` や `MISE_ENV` は要りません。
@@ -71,6 +72,8 @@ mise dotfiles apply   # 反映する
 ```
 
 やめる dotfile は行を消すだけでは symlink が残ります。`mode = "absent"` を立てて `apply` してください。
+
+`~/.claude/settings.json` は PC ごとの実ファイルで、dotfiles にあるのはひな形（`home/.claude/settings.template.json`）だけです。Claude Code や Orca がこの PC で書き換える内容（許可したコマンド、フック、`model`）を public のリポジトリに入れないためで、`claude:settings` が無いときだけ 1 回コピーします。ひな形を直しても既存の PC には反映されないので、必要なら手で足してください。
 
 `~/.claude/` 配下は Claude Code が管理しているため、動作中に貼った symlink が消されます（`~/.claude/CLAUDE.md` と `~/.claude/skills` で起きます）。`apply` しても `mise dotfiles diff` に残り続けるときは、Claude Code を終了してから `apply` してください。
 
@@ -99,7 +102,7 @@ dotfiles/
 │   │   ├── nvim/            # lazy.nvim ベースの Neovim 設定
 │   │   └── zellij/config.kdl
 │   └── .claude/
-│       ├── settings.json
+│       ├── settings.template.json  # ~/.claude/settings.json のひな形（実体は PC ごと）
 │       └── statusline.sh
 ├── agents/                  # Claude Code / Codex 共有の常時読み込み指示
 │   ├── AGENTS.md            # ~/.claude/AGENTS.md と ~/.codex/AGENTS.md の実体

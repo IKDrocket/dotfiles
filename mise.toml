@@ -169,7 +169,11 @@ gh auth setup-git >/dev/null 2>&1 || true
 # ── AI エージェント ──
 # Claude Code は CLAUDE.md しか読まないため、AGENTS.md を import する薄い
 # CLAUDE.md を経由させる。Codex は AGENTS.md を直接読む。
-"~/.claude/settings.json" = { source = "home/.claude/settings.json", mode = "symlink" }
+# ~/.claude/settings.json はここに書かない。Claude Code や Orca がその PC で書き換える
+# （許可したコマンド、フック、モデル）ので、public のリポジトリにリンクすると他人に
+# 見せたくない差分が作業ツリーに入ってくる。PC ごとの実ファイルにして、ひな形
+# home/.claude/settings.template.json を claude:settings タスクが 1 回だけコピーする。
+# mode = "absent" で消す方法は使わない: 実ファイルでも消してしまい、中身を失う。
 "~/.claude/statusline.sh" = { source = "home/.claude/statusline.sh", mode = "symlink" }
 "~/.claude/CLAUDE.md" = { source = "agents/CLAUDE.md", mode = "symlink" }
 "~/.claude/AGENTS.md" = { source = "agents/AGENTS.md", mode = "symlink" }
@@ -439,6 +443,43 @@ cat "$tmp" > vscode/extensions.txt
 echo "==> $(wc -l < vscode/extensions.txt | tr -d ' ') 件を書き出しました。確認は git diff vscode/extensions.txt"
 '''
 
+[tasks."claude:settings"]
+description = "~/.claude/settings.json が無ければひな形をコピーする（PC ごとの実ファイル。あれば触らない）"
+run = '''
+set -euo pipefail
+
+# CLAUDE_SETTINGS_DEST で差し替えられるのは、本物の ~/.claude に触れず挙動を検証するため。
+# 通常の利用では設定しない。
+dest="${CLAUDE_SETTINGS_DEST:-$HOME/.claude/settings.json}"
+template="home/.claude/settings.template.json"
+
+# 以前の宣言は dest を home/.claude/settings.json への symlink にしていた。
+# 実ファイルに置き換える。リンク先が読めれば中身を引き継ぎ、無ければ（ファイルを
+# ひな形に改名した後の別 PC）リンクだけ外してひな形から作り直す。cp を symlink 越しに
+# 走らせるとリポジトリ側のファイルへ書いてしまうので、必ず先にリンクを外す。
+if [ -L "$dest" ]; then
+  if [ -f "$dest" ]; then
+    tmp="$(mktemp "$dest.XXXXXX")"
+    cat "$dest" > "$tmp"
+    chmod 644 "$tmp"
+    mv -f "$tmp" "$dest"
+    echo "==> ${dest} を symlink から実ファイルに置き換えました（中身はそのまま）"
+  else
+    rm "$dest"
+    echo "==> ${dest} は壊れた symlink だったので外しました"
+  fi
+fi
+
+if [ -e "$dest" ]; then
+  echo "==> ${dest} は既にあるので触りません"
+  exit 0
+fi
+
+mkdir -p "$(dirname "$dest")"
+cp "$template" "$dest"
+echo "==> ひな形をコピーしました: ${dest}（model などはこの PC で選ぶ）"
+'''
+
 [tasks."mcp:setup"]
 description = "Claude Code の MCP サーバーを user スコープで登録する"
 run = '''
@@ -471,6 +512,7 @@ mise run skills:update || { echo "!!! skill の導入に失敗しました。直
 mise run gh:extensions || { echo "!!! gh 拡張の導入に失敗しました。直して: mise run apply" >&2; ok=1; }
 mise run orca:bots || { echo "!!! Orca ボットの取得に失敗しました。直して: mise run apply" >&2; ok=1; }
 mise run vscode:extensions || { echo "!!! VS Code 拡張の導入に失敗しました。直して: mise run apply" >&2; ok=1; }
+mise run claude:settings || { echo "!!! Claude Code の settings.json の用意に失敗しました。直して: mise run apply" >&2; ok=1; }
 mise run mcp:setup || { echo "!!! MCP の登録に失敗しました。直して: mise run apply" >&2; ok=1; }
 
 if [ "$ok" -ne 0 ]; then

@@ -62,10 +62,8 @@
     "ask": [
       "Bash(dangerouslyDisableSandbox:true)"
     ],
-    "defaultMode": "auto",
-    "disableBypassPermissionsMode": "disable"
+    "defaultMode": "auto"
   },
-  "model": "opus[1m]",
   "hooks": {
     "Stop": [
       {
