@@ -332,7 +332,9 @@ repo="{{ vars.orca_bots_repo }}"
 
 # 既にあるものは何も変えない。pull もしない（ボットが書き込み中かもしれない）。
 if [ -e "$dest" ] || [ -L "$dest" ]; then
-  if git -C "$dest" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  # 親ディレクトリが git だと rev-parse は dest 自身が git でなくても成功する。
+  # dest 自身に .git があるときだけ「管理済み」とみなす。
+  if [ -e "$dest/.git" ]; then
     echo "==> $dest は git 管理済みなので触りません"
     exit 0
   fi
