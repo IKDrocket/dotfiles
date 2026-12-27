@@ -1,7 +1,9 @@
 # マシンごとの Git ユーザー。実ファイルは home/.gitconfig。setup.sh の前にこの見本をコピーする。git 管理しない。
+# email には GitHub の noreply アドレスを使う。勤務先や個人のアドレスを書くと、
+# コミットに残って公開リポジトリから読める。id と login は `gh api user --jq '.id, .login'` で分かる。
 [user]
 	name = Your Name
-	email = you@example.com
+	email = <id>+<login>@users.noreply.github.com
 
 # プライベートリポジトリ（IKDrocket/skills）の clone に使う資格情報。
 # gh auth login が書く設定は ~/.gitconfig に入るが、dotfiles フェーズで
