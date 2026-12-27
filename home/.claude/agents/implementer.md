@@ -1,6 +1,6 @@
 ---
 name: implementer
-description: 計画が決まった実装タスク 1 つを実行する。M 以上の実装でメインが渡す。渡す内容は「触るファイル・シグネチャ・テスト名・やらないこと」。
+description: 手で呼ぶ実装役。自動では使わない。会話が長くなったとき、計画が決まった実装タスク 1 つ（触るファイル・シグネチャ・テスト名・やらないこと）を別の文脈で実行させたいときに、ユーザーが名前を挙げて呼ぶ。
 model: sonnet
 tools: Read, Edit, Write, Bash, Grep, Glob
 maxTurns: 40

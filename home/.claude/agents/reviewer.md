@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: 実装後・PR 前に差分を別の文脈でレビューする。要件と差分の範囲だけを渡して呼ぶ。会話の経緯は渡さない。
+description: 手で呼ぶレビュー役（読み取り専用）。自動では使わない。実装した会話が長くなったとき、PR 前に差分を別の文脈で確認したいときに、ユーザーが名前を挙げて呼ぶ。渡すのは要件と差分の範囲だけで、会話の経緯は渡さない。
 model: sonnet
 effort: medium
 tools: Read, Grep, Glob, Bash

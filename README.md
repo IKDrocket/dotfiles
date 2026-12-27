@@ -79,6 +79,18 @@ mise dotfiles apply   # 反映する
 
 `~/.claude/` 配下は Claude Code が管理しているため、動作中に貼った symlink が消されます（`~/.claude/CLAUDE.md` と `~/.claude/skills` で起きます）。`apply` しても `mise dotfiles diff` に残り続けるときは、Claude Code を終了してから `apply` してください。
 
+## 仕事用 PC の追加設定
+
+仕事用 PC では、`mise run claude:settings` でできる `~/.claude/settings.json`（PC ごとの実ファイル。このリポジトリには置かない）に、次を手で足します。職場名・社内ホスト名・上限額などはこのファイルにだけ書き、このリポジトリには書きません。
+
+1. **既定モデル**: `"model": "sonnet"` を足します。設計のときだけ `/model opusplan` に切り替え（plan モードが Opus、実行が Sonnet）、終わったら `/model sonnet` に戻します。
+2. **使用額の見える化**: `env` に `CLAUDE_MONTHLY_LIMIT_USD`（月の上限、USD）と、必要なら `CLAUDE_COST_SCALE`（倍率、既定 1）を足します。ステータスラインの額は `cost.total_cost_usd` による API 料金換算の推計で、組織の請求と同じ数字とは限りません。週に 1 回、組織の個人別使用額のレポートと突き合わせ、比率を `CLAUDE_COST_SCALE` に入れて補正します。台帳に入るのは、この PC でステータスラインが描画された間の消費だけです（`-p` の非対話実行は入りません）。
+3. **外部へ送るもの**: ひな形の `enabledPlugins` の `codex@openai-codex` と `extraKnownMarketplaces` は、業務のコードが外部のサービスへ送られうるので、社内ルールを確認するまで外します。
+4. **sandbox**: `sandbox.network.allowedDomains` は GitHub と npm だけです。社内のレジストリ・Git ホストなど、仕事で使うホストを足します。
+5. **引き継ぎファイル**: `/clear` の前に lean-dev が `.claude/handoff.local.md` を書きます。各リポジトリで `.git/info/exclude` に `.claude/handoff.local.md` を 1 行足し、コミットされないようにします。
+
+理由: 額を下げる効果の大半は既定モデルを Sonnet にすることから来ます（同じ作業で Opus の約 45%、質は同等）。subagent への委譲（`scout`・`implementer`・`reviewer`）は、短い会話では委譲のたびに文脈を読み直すため、Sonnet 単独の約 2 倍の額になり、質も変わりません。そのため agent は既定では使わず、会話が長くなったときに名前を挙げて手で呼びます。
+
 ## 管理ファイル一覧
 
 配置先の一覧は `mise.toml` の `[dotfiles]` がそのまま一覧です。宛先をキー、リポジトリ内の実体を `source` に書いてあります。表を二重に持つと必ずずれるので、ここには書きません。
@@ -105,13 +117,15 @@ dotfiles/
 │   │   └── zellij/config.kdl
 │   └── .claude/
 │       ├── settings.template.json  # ~/.claude/settings.json のひな形（実体は PC ごと）
-│       └── statusline.sh
+│       ├── statusline.sh    # 使用額の台帳つきステータスライン
+│       └── agents/          # subagent 定義（scout / implementer / reviewer）
 ├── agents/                  # Claude Code / Codex 共有の常時読み込み指示
 │   ├── AGENTS.md            # ~/.claude/AGENTS.md と ~/.codex/AGENTS.md の実体
 │   └── CLAUDE.md            # ~/.claude/CLAUDE.md の実体。AGENTS.md を @import するだけ
 ├── scripts/
 │   ├── backup-conflicting-dotfiles.sh  # pre-dotfiles フックで実ファイルを .bak へ退避
-│   └── backup-conflicting-dotfiles.test.sh
+│   ├── backup-conflicting-dotfiles.test.sh
+│   └── statusline.test.sh
 ├── via/
 │   └── EPOMAKER Split65/    # キーボードレイアウト設定
 ├── ghostty/
