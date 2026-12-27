@@ -451,7 +451,7 @@ set -euo pipefail
 # CLAUDE_SETTINGS_DEST で差し替えられるのは、本物の ~/.claude に触れず挙動を検証するため。
 # 通常の利用では設定しない。
 dest="${CLAUDE_SETTINGS_DEST:-$HOME/.claude/settings.json}"
-template="home/.claude/settings.template.json"
+template="{{config_root}}/home/.claude/settings.template.json"
 
 # 以前の宣言は dest を home/.claude/settings.json への symlink にしていた。
 # 実ファイルに置き換える。リンク先が読めれば中身を引き継ぎ、無ければ（ファイルを
@@ -460,6 +460,8 @@ template="home/.claude/settings.template.json"
 if [ -L "$dest" ]; then
   if [ -f "$dest" ]; then
     tmp="$(mktemp "$dest.XXXXXX")"
+    # 途中で失敗しても一時ファイルを残さない（mv が通れば tmp は無いので -f）。
+    trap 'rm -f "$tmp"' EXIT
     cat "$dest" > "$tmp"
     chmod 644 "$tmp"
     mv -f "$tmp" "$dest"

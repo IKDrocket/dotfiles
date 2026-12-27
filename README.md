@@ -71,9 +71,11 @@ mise dotfiles diff    # 何が変わるか表示するだけ
 mise dotfiles apply   # 反映する
 ```
 
-やめる dotfile は行を消すだけでは symlink が残ります。`mode = "absent"` を立てて `apply` してください。
+やめる dotfile は行を消すだけでは symlink が残ります。`mode = "absent"` を立てて `apply` してください。ただし実ファイルに置き換える dotfile（`~/.claude/settings.json`）は `absent` を使いません（実ファイルまで消えるため）。専用タスク `claude:settings` が symlink を外します。
 
-`~/.claude/settings.json` は PC ごとの実ファイルで、dotfiles にあるのはひな形（`home/.claude/settings.template.json`）だけです。Claude Code や Orca がこの PC で書き換える内容（許可したコマンド、フック、`model`）を public のリポジトリに入れないためで、`claude:settings` が無いときだけ 1 回コピーします。ひな形を直しても既存の PC には反映されないので、必要なら手で足してください。
+`~/.claude/settings.json` は PC ごとの実ファイルで、dotfiles にあるのはひな形（`home/.claude/settings.template.json`）だけです。Claude Code や Orca がこの PC で書き換える内容（許可したコマンド、フック、`model`）を public のリポジトリに入れないためで、`claude:settings` が無いときだけ 1 回コピーします。ひな形を直しても既存の PC には反映されないので、必要なら手で足してください。ひな形に `disableBypassPermissionsMode` を入れないのは意図どおりで、Orca のワーカーが bypass モードで動くためです。`model` も PC ごとに選ぶので入れていません。
+
+**他の PC での移行（symlink だった PC）:** `pull` の前に `~/.claude/settings.json` の実体をコピーして控えておいてください（または旧版の `claude:settings` を先に流す）。`pull` するとリンク先の `home/.claude/settings.json` が消えて壊れたリンクになり、`claude:settings` はひな形から作り直すので、その PC で積み上がった許可リストが上書きされます。控えから戻せば元どおりです。
 
 `~/.claude/` 配下は Claude Code が管理しているため、動作中に貼った symlink が消されます（`~/.claude/CLAUDE.md` と `~/.claude/skills` で起きます）。`apply` しても `mise dotfiles diff` に残り続けるときは、Claude Code を終了してから `apply` してください。
 

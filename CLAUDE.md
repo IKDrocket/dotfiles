@@ -49,7 +49,7 @@ mise run vscode:export                      # 実機の拡張で vscode/extensio
 - **`home/`** — `$HOME` のミラー。配下のファイルは同じ相対パスで `~` にリンクされる。
 - **`mise.toml`** — 共通の宣言。パッケージは `[bootstrap.packages]`（`brew:X` と `brew-cask:X`）。この端末だけのパッケージは `mise.local.toml`（git 管理外。見本は `mise.local.toml.sample`）に書く。同じディレクトリにあれば常に読まれるので `-E` や `MISE_ENV` は不要。マージは足し算だけなので、共通から外したいものは `mise.toml` の側を消す。この端末だけのシェル設定は `~/.zshrc.local` に直接書く。
 - **`agents/`** — Claude Code / Codex 共有の常時読み込み指示。`AGENTS.md`（共通グローバル指示）と `CLAUDE.md`。両ツールのグローバルパスに同じ実体をリンクする。Claude Code は `AGENTS.md` を読まないため、`CLAUDE.md`（`@~/.claude/AGENTS.md` を import するだけの薄いファイル）を経由させる。
-- **`~/.claude/settings.json`** — PC ごとの実ファイルで、dotfiles にはひな形 `home/.claude/settings.template.json` だけを置く（`[dotfiles]` にリンクの行は無い）。`claude:settings` タスクが無いときだけ 1 回コピーする。Claude Code / Orca が書き換える内容を public に入れないための構成なので、`home/.claude/settings.json` を作ってリンクし直さない。
+- **`~/.claude/settings.json`** — PC ごとの実ファイルで、dotfiles にはひな形 `home/.claude/settings.template.json` だけを置く（`[dotfiles]` にリンクの行は無い）。`claude:settings` タスクが無いときだけ 1 回コピーする。Claude Code / Orca が書き換える内容を public に入れないための構成なので、`home/.claude/settings.json` を作ってリンクし直さない。ひな形に `disableBypassPermissionsMode` が無いのは意図どおり（Orca のワーカーが bypass で動くため）。
 - **skill** — 実体は別のプライベートリポジトリ（`~/skills` へ clone）。どのリポジトリかは `mise.toml` の `[vars] skills_repo` の 1 行で決まり、`[bootstrap.repos]` の URL と `pre-repos` の可視性チェックがそこを参照する。fork したときに直すのはこの 1 か所。`mise run skills:update` が作業用ディレクトリに自作と外部をすべて入れてから `~/.agent-skills` と丸ごと入れ替え、`~/.claude/skills` と `~/.agents/skills` はそこへの symlink。`~/.claude/` 配下の symlink を貼り直すときは Claude Code を終了する（動作中は貼った symlink が消される）。
 
 ## Adding a New Dotfile
@@ -65,3 +65,5 @@ mise run vscode:export                      # 実機の拡張で vscode/extensio
 
 1. その行を `mode = "absent"` に書き換えて `mise dotfiles apply` を走らせる。宛先が削除される
 2. 全マシンに行き渡ってから、`absent` の行自体を削る
+
+例外: 実ファイルに置き換える dotfile（`~/.claude/settings.json`）は `absent` を使わない（実ファイルまで消える）。専用タスク `claude:settings` が symlink を外す。
